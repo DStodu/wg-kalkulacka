@@ -43,6 +43,7 @@
 
   const CSS = `
     :host { all: initial; }
+    :host([hidden]) { display: none !important; }   /* all: initial by jinak přebil skrytí */
     .p { box-sizing: border-box; position: fixed; top: 12px; right: 12px; z-index: 2147483647; width: 360px;
       max-height: calc(100vh - 24px); display: flex; flex-direction: column;
       background: #fff; color: #1d2430; border: 1px solid #c9d2de; border-radius: 10px; box-shadow: 0 6px 24px rgba(0,0,0,.35);

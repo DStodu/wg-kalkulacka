@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="cs">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Záložka pro mobil — WG bojová kalkulačka</title>
+<link rel="stylesheet" href="css/style.css">
+<style>
+  .zal { max-width: 640px; margin: 0 auto; padding: 16px; }
+  .zal h1 { font-size: 1.35rem; margin: 0 0 4px; }
+  .zal h2 { font-size: 1.05rem; margin: 22px 0 6px; }
+  .zal ol { padding-left: 1.3em; } .zal li { margin: 6px 0; }
+  .zal textarea { width: 100%; box-sizing: border-box; height: 88px; font: 12px/1.3 ui-monospace, Consolas, monospace; }
+  .zal kbd { font: inherit; font-weight: 600; padding: 0 4px; border: 1px solid currentColor; border-radius: 4px; opacity: .85; }
+  .tahni { display: inline-block; padding: 8px 14px; border-radius: 8px; background: #fc6; color: #1d2b44; font-weight: 700; text-decoration: none; cursor: grab; }
+</style>
+</head>
+<body>
+<main class="zal">
+  <p><a href="./">← Kalkulačka</a></p>
+  <h1>Záložka pro mobil</h1>
+  <p class="muted">Na stránce <b>Zpráva tajné služby</b> (infiltrace vlády) otevře kalkulačku s načtenou zprávou.
+    Nic se neinstaluje, spustí se jen když na ni klepneš, a na server hry nic neposílá — zprávu předá kalkulačce v adrese za „#“.</p>
+
+  <h2>Android — Chrome</h2>
+  <ol>
+    <li>Zkopíruj kód záložky: <button type="button" class="btn primary small" id="kopiruj">Zkopírovat kód</button> <span id="ok" class="small pos" aria-live="polite"></span>
+      <textarea id="kod" readonly aria-label="Kód záložky" spellcheck="false"></textarea></li>
+    <li>Na téhle stránce dej <kbd>⋮</kbd> → <kbd>☆</kbd> (přidat záložku), pak dole <b>Upravit</b>.</li>
+    <li>Název přepiš na <b>wgk</b>. Adresu celou smaž a vlož zkopírovaný kód (musí začínat <code>javascript:</code>). Ulož.</li>
+    <li>Ve hře otevři zprávu tajné služby, klepni do adresního řádku, napiš <b>wgk</b> a ze seznamu vyber
+      <b>záložku</b> (ikona hvězdičky) — ne vyhledávání.</li>
+  </ol>
+  <p class="hint">Kalkulačka se otevře v nové kartě, nebo místo hry ve stejné kartě — zpátky do hry se dostaneš tlačítkem Zpět.</p>
+
+  <h2>iPhone — Safari</h2>
+  <ol>
+    <li>Zkopíruj kód tlačítkem nahoře.</li>
+    <li>Tuhle stránku přidej do záložek (sdílet → Přidat záložku), pak v záložkách <b>Upravit</b> a adresu nahraď kódem.</li>
+    <li>Ve hře na stránce zprávy otevři záložky a klepni na ni.</li>
+  </ol>
+
+  <h2>Počítač</h2>
+  <p>Přetáhni tlačítko na lištu záložek: <a class="tahni" id="tahni" href="#">WG spočítat</a></p>
+  <p class="hint">Na počítači je pohodlnější <a href="https://github.com/DStodu/wg-kalkulacka/tree/main/extension" target="_blank" rel="noopener">rozšíření prohlížeče</a> — ukáže výsledek přímo vedle zprávy.</p>
+</main>
+<script src="js/zalozka-kod.js"></script>
+<script>
+  (function () {
+    var kod = window.WG_ZALOZKA;
+    var ta = document.getElementById('kod');
+    ta.value = kod;
+    var a = document.getElementById('tahni');
+    a.href = kod;
+    a.addEventListener('click', function (e) { e.preventDefault(); alert('Záložku nespouštěj tady — přetáhni ji na lištu záložek a klepni na ni ve hře na stránce zprávy.'); });
+    var hotovo = function () { var o = document.getElementById('ok'); o.textContent = 'Zkopírováno'; setTimeout(function () { o.textContent = ''; }, 2500); };
+    document.getElementById('kopiruj').addEventListener('click', function () {
+      if (navigator.clipboard && window.isSecureContext) navigator.clipboard.writeText(kod).then(hotovo, zaloha);
+      else zaloha();
+      function zaloha() { ta.focus(); ta.select(); try { document.execCommand('copy'); hotovo(); } catch (e) { /* uživatel zkopíruje ručně */ } }
+    });
+  })();
+</script>
+</body>
+</html>

@@ -25,7 +25,8 @@
    * a parser bere první výskyt pole — proto ne celé body, ale jen nejmenší tabulka s hlavičkou zprávy
    * a nejmenší tabulka s jednotkami (můžou být tatáž). Bez tabulek: nejmenší prvek, který obsahuje obojí. */
   const ZNACKA_HLAVICKA = /Typ zprávy/;
-  const ZNACKA_JEDNOTKY = /Vojáci/;
+  // tabulka jednotek ze zprávy; samotní „Vojáci“ nestačí — horní lišta hry může ukazovat vlastní vojáky
+  const ZNACKA_JEDNOTKY = { test: t => /Vojáci/.test(t) && /Bunkry/.test(t) && /Mechov/.test(t) };
 
   function nejmensi(prvky, re) {
     let best = null;
