@@ -259,6 +259,7 @@
     const r = M.vypocet(inp);
     posledni = { inp, r };
     renderVysledek(inp, r);
+    renderMbar(r);
     souhrny(inp, r);
     const zt = $('#zk-tag'); if (zt) zt.innerHTML = tag(inp.zkusenosti.src);
     const so = $('#sz-odhad');
@@ -267,6 +268,15 @@
       ? 'Nezadáno — počítá se bez vlivu spokojenosti.'
       : `Efekt <b>${pct(r.spok.efekt, 1)}</b> (${cs(r.spok.rate, 2)} % za každé 1 % nad/pod 100, strop −${Math.abs(D.OSTATNI.spokMin)} / +${D.OSTATNI.spokMax} %).`;
     if (so) so.innerHTML = `Odhad z hustoty ${cs(r.sz.hustota, 2)} tech./km²: <b>${cs(r.sz.odhad.min, 1)}–${cs(r.sz.odhad.max, 1)} %</b> (střed ${cs(r.sz.odhad.mid, 1)}, max. efekt +${cs(r.sz.maxBonus.max, 1)} %) ${tag('odhad')}`;
+  }
+
+  /* spodní lišta na telefonu: útok a obrana (normální / taktický) */
+  function renderMbar(r) {
+    const el = document.getElementById('mbar');
+    if (!el) return;
+    const v = r.vysledek;
+    const radek = (nazev, n, t) => `<span class="mb-r"><b>${nazev}</b><span class="num">${fmt(n.mid)}</span><span class="mb-t">takt. <span class="num">${fmt(t.mid)}</span></span></span>`;
+    el.innerHTML = radek('Útok', v.utok_normalni, v.utok_takticky) + radek('Obrana', v.obrana_normalni, v.obrana_takticka) + '<span class="mb-go" aria-hidden="true">↓</span>';
   }
 
   function tile(label, sc, bonus) {
@@ -585,6 +595,19 @@ obrana taktická = ${fmt(v.obrana_normalni.mid)} × ${cs(r.takt.obrana.mult, 3)}
       else imgKalk(f);
     });
     renderVse();
+    // spodní lišta zmizí, když je na obrazovce samotný výsledek
+    const mbar = document.getElementById('mbar');
+    // klepnutí: plynulý posun na výsledek bez „#cil“ v adrese
+    if (mbar) mbar.addEventListener('click', e => {
+      e.preventDefault();
+      const cil = $('#cil'), y0 = scrollY;
+      cil.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      // některé prohlížeče plynulý posun neudělají — pak skočit rovnou
+      setTimeout(() => { if (scrollY === y0) cil.scrollIntoView({ block: 'start' }); }, 500);
+    });
+    if (mbar && 'IntersectionObserver' in window) {
+      new IntersectionObserver(([e]) => mbar.classList.toggle('skryt', e.isIntersecting)).observe($('#vysledek'));
+    }
     if (S.text) { const res = P.parseText(S.text); if (res.nalezeno) stav('#parse-status', zpravaParse(res)); }
   }
 

@@ -184,3 +184,61 @@ svg text { fill: var(--muted); font-size: 11px; }
 .toast .toast-x { position: absolute; top: 4px; right: 6px; background: none; border: 0; color: var(--muted, #999); font-size: 18px; cursor: pointer; line-height: 1; }
 @media (prefers-reduced-motion: reduce) { .spin { animation: none; } }
 .toast-note { margin-top: 6px; color: var(--accent); }
+
+/* ---------- telefon ---------- */
+#mbar { display: none; }
+@media (max-width: 700px) {
+  body { font-size: 15px; }
+  .top { position: static; padding: 8px 10px; gap: 8px; }
+  h1 { font-size: 15px; flex: 1 1 100%; }
+  .tabs { margin-left: auto; }
+  .tabs button, .seg button { padding: 7px 12px; }
+  .view { padding: 8px; gap: 10px; }
+  .col { padding: 12px 10px; }
+  .foot { padding: 10px 12px 90px; }
+
+  /* iOS zvětšuje stránku při psaní do pole s písmem < 16 px */
+  input[type="number"], input[type="text"], select, textarea, .drop textarea { font-size: 16px; }
+  .drop textarea { min-height: 90px; }
+  .grid2 { grid-template-columns: minmax(0, 1fr) 128px; gap: 6px 8px; }
+  .grid2 input[type="text"], .grid2 input[type="number"] { width: 100%; }
+  .field > label { flex-wrap: wrap; gap: 2px 6px; line-height: 1.25; }
+  input[type="number"] { -moz-appearance: textfield; appearance: textfield; }
+  input[type="number"]::-webkit-inner-spin-button, input[type="number"]::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0; }
+  .pripr input.narrow { width: 76px; text-align: right; }
+
+  /* větší cíle pro prst */
+  .btn { padding: 9px 12px; }
+  .btn.small { padding: 7px 10px; font-size: 13px; min-width: 40px; justify-content: center; }
+  .check { padding: 7px 0; }
+  .check input { width: 18px; height: 18px; }
+  .subtabs button { padding: 8px 6px 10px; }
+  .gen-row { grid-template-columns: 1fr 1fr 70px; }
+
+  .tiles { grid-template-columns: auto minmax(0, 1fr) minmax(0, 1fr); gap: 6px; }
+  .tile { padding: 8px; min-width: 0; }
+  .tile .big { font-size: 19px; }
+  .tile .rng, .tile .pct { font-size: 11px; }
+  .tiles .rowhdr { font-size: 13px; padding-right: 0; }
+
+  table.br { font-size: 13px; }
+  table.br td, table.br th { padding: 5px 4px; }
+
+  #mbar {
+    display: flex; align-items: center; gap: 10px; position: fixed; left: 0; right: 0; bottom: 0; z-index: 40;
+    padding: 8px 12px calc(8px + env(safe-area-inset-bottom)); background: var(--panel-2); border-top: 2px solid var(--accent);
+    color: var(--text); text-decoration: none; box-shadow: 0 -6px 20px rgba(0,0,0,.4); transition: transform .2s;
+  }
+  #mbar.skryt { transform: translateY(110%); }
+  #mbar:empty { display: none; }
+  .mb-r { flex: 1; display: flex; flex-direction: column; min-width: 0; }
+  .mb-r b { font-size: 11px; color: var(--muted); font-weight: 600; text-transform: uppercase; letter-spacing: .05em; }
+  .mb-r > .num { font-size: 18px; font-weight: 700; line-height: 1.2; }
+  .mb-t { font-size: 12px; color: var(--muted); }
+  .mb-go { font-size: 20px; color: var(--accent); }
+  .toast { left: 8px; right: 8px; width: auto; bottom: calc(76px + env(safe-area-inset-bottom)); }
+  /* Kalibrace: pole s pevnou šířkou a široká tabulka vzorků */
+  .grid2 [style*="width:150px"] { width: 100% !important; }
+  #ktabulka { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+  #kgraf svg { max-width: 100%; height: auto; }
+}
