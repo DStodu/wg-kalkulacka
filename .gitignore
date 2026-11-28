@@ -1,0 +1,5 @@
+# testovací data obsahují infiltrace a screenshoty cizích zemí — jen lokálně
+testdata/
+tests/
+tools/
+.claude/

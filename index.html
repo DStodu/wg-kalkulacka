@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="cs">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>WG bojová kalkulačka</title>
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<header class="top">
+  <h1>WG bojová kalkulačka</h1>
+  <div class="seg" id="varianta" role="radiogroup" aria-label="Varianta hry">
+    <button type="button" data-v="gwg" role="radio">GWG</button>
+    <button type="button" data-v="pub" role="radio">PUB</button>
+  </div>
+  <nav class="tabs" role="tablist">
+    <button type="button" data-tab="kalk" role="tab">Kalkulačka</button>
+    <button type="button" data-tab="kalib" role="tab">Kalibrace</button>
+  </nav>
+</header>
+
+<main id="kalk" class="view">
+  <section class="col" aria-label="Vstupy">
+    <nav class="subtabs" role="tablist" aria-label="Vstupy">
+      <button type="button" role="tab" data-sub="zeme"><b>1 · Infiltrace</b><span id="sum-zeme"></span></button>
+      <button type="button" role="tab" data-sub="bonusy"><b>2 · Bonusy</b><span id="sum-bonusy"></span></button>
+      <button type="button" role="tab" data-sub="gen"><b>3 · Generálové</b><span id="sum-gen"></span></button>
+    </nav>
+    <div class="subpanel" data-panel="zeme" role="tabpanel">
+      <div class="drop" id="drop">
+        <textarea id="paste" spellcheck="false" placeholder="Vlož infiltraci vlády (v hře označit, Ctrl+C, sem Ctrl+V).&#10;Screenshot: Ctrl+V kamkoli na stránku nebo přetáhni obrázek sem."></textarea>
+        <div class="drop-hint">Pusť obrázek pro OCR</div>
+      </div>
+      <div class="row gap">
+        <button type="button" class="btn primary" id="btn-nacist">Načíst text</button>
+        <label class="btn"><input type="file" id="file" accept="image/*" hidden>Screenshot…</label>
+        <button type="button" class="btn ghost" id="btn-vymazat">Vymazat</button>
+      </div>
+      <div id="parse-status" class="status" aria-live="polite"></div>
+      <div id="form-zeme"></div>
+    </div>
+    <div class="subpanel" data-panel="bonusy" role="tabpanel"><div id="form-doplnky"></div></div>
+    <div class="subpanel" data-panel="gen" role="tabpanel"><div id="form-gen"></div></div>
+  </section>
+
+  <section class="col result" aria-label="Výsledek">
+    <div id="cil"></div>
+    <div id="vysledek"></div>
+    <div id="pripr-box"></div>
+    <div id="spok-box"></div>
+    <div id="upozorneni"></div>
+    <nav class="subtabs small" role="tablist" aria-label="Rozpis">
+      <button type="button" role="tab" data-rsub="rozpis"><b>Rozpis bonusů</b></button>
+      <button type="button" role="tab" data-rsub="armada"><b>Armáda</b></button>
+      <button type="button" role="tab" data-rsub="takticke"><b>Taktické útoky</b></button>
+    </nav>
+    <div id="rozpis"></div>
+  </section>
+</main>
+
+<main id="kalib" class="view" hidden>
+  <section class="col" aria-labelledby="h-kvstup">
+    <h2 id="h-kvstup">Nový vzorek</h2>
+    <p class="muted">Vlož svoje Detaily (text nebo screenshot) — z obrazovky Válka → Bonusy se přečtou efekty, které hra sama spočítala. Doplň pokroky a ulož.</p>
+    <div class="drop" id="kdrop">
+      <textarea id="kpaste" spellcheck="false" placeholder="Vlož text obrazovky Detaily nebo screenshot (Ctrl+V)."></textarea>
+      <div class="drop-hint">Pusť obrázek pro OCR</div>
+    </div>
+    <div class="row gap">
+      <button type="button" class="btn primary" id="kbtn-nacist">Načíst</button>
+      <label class="btn"><input type="file" id="kfile" accept="image/*" hidden>Screenshot…</label>
+    </div>
+    <div id="kparse-status" class="status" aria-live="polite"></div>
+    <div id="kform"></div>
+  </section>
+  <section class="col wide" aria-labelledby="h-kvz">
+    <h2 id="h-kvz">Vzorky a chyba modelu</h2>
+    <div class="row gap">
+      <button type="button" class="btn" id="kbtn-export">Export JSON</button>
+      <label class="btn"><input type="file" id="kimport" accept="application/json,.json" hidden>Import JSON…</label>
+    </div>
+    <div id="kgraf"></div>
+    <div id="ktabulka"></div>
+  </section>
+</main>
+
+<footer class="foot">
+  Vzorce zpětně odvozené z obrazovek Detaily a z <a href="https://help.webgame.cz/" target="_blank" rel="noopener">helpu</a>.
+  Nic se neodesílá — data zůstávají v prohlížeči.
+</footer>
+
+<script src="js/data.js"></script>
+<script src="js/model.js"></script>
+<script src="js/parser.js"></script>
+<script src="js/vzorky.js"></script>
+<script src="js/ocr.js"></script>
+<script src="js/app.js"></script>
+<script src="js/kalibrace.js"></script>
+</body>
+</html>
