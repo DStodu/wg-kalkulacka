@@ -548,6 +548,38 @@ obrana taktická = ${fmt(v.obrana_normalni.mid)} × ${cs(r.takt.obrana.mult, 3)}
     });
   }
 
+  /* Odkaz z rozšíření: #wg=<base64url JSON {v, varianta, text, nast}>. Data jsou za „#“, takže
+     neodejdou na server; po načtení se z adresy smažou. */
+  function zOdkazu() {
+    const m = location.hash.match(/^#wg=([A-Za-z0-9_-]+)$/);
+    if (!m) return false;
+    let d;
+    try {
+      const bin = atob(m[1].replace(/-/g, '+').replace(/_/g, '/'));
+      d = JSON.parse(new TextDecoder().decode(Uint8Array.from(bin, c => c.charCodeAt(0))));
+    } catch (e) { d = null; }
+    history.replaceState(null, '', location.pathname + location.search);
+    if (!d || d.v !== 1 || typeof d.text !== 'string') return false;
+    S = Object.assign(vychozi(), { tab: 'kalk', sub: 'zeme', varianta: D.VARIANTY[d.varianta] ? d.varianta : S.varianta });
+    const n = d.nast || {};
+    if (num(n.pripravenost) != null) S.pripravenost = num(n.pripravenost);
+    if (num(n.zk) != null) S.zk.od = String(n.zk);
+    if (typeof n.gold === 'boolean') S.gold = n.gold;
+    for (const k of ['gen_utok', 'gen_obrana']) {
+      const g = n[k] || {};
+      S[k] = { s1: D.GENERALOVE[g.s1] ? g.s1 : '', s2: D.GENERALOVE[g.s2] ? g.s2 : '', uroven: num(g.uroven) ?? 1 };
+    }
+    if (Array.isArray(n.pokroky)) S.pokroky = n.pokroky.filter(k => D.POKROKY.some(p => p.key === k));
+    S.sub = 'zeme';
+    $('#paste').value = d.text;
+    nactiText();
+    // nastavení z panelu má přednost před zprávou (připravenost infiltrace neukazuje, spokojenost šla přepsat)
+    if (num(n.pripravenost) != null) S.pripravenost = num(n.pripravenost);
+    if (num(n.spok) != null) { S.zeme.spokojenost = num(n.spok); S.zdroj['zeme.spokojenost'] = 'zadano'; }
+    renderVse();
+    return true;
+  }
+
   function init() {
     $('#paste').value = S.text || '';
     document.addEventListener('input', onInput);
@@ -594,7 +626,8 @@ obrana taktická = ${fmt(v.obrana_normalni.mid)} × ${cs(r.takt.obrana.mult, 3)}
       if (S.tab === 'kalib' && window.WGKalibrace) window.WGKalibrace.obrazek(f);
       else imgKalk(f);
     });
-    renderVse();
+    if (!zOdkazu()) renderVse();
+    window.addEventListener('hashchange', zOdkazu);
     // spodní lišta zmizí, když je na obrazovce samotný výsledek
     const mbar = document.getElementById('mbar');
     // klepnutí: plynulý posun na výsledek bez „#cil“ v adrese

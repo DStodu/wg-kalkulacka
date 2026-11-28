@@ -1,0 +1,17 @@
+{
+  "manifest_version": 3,
+  "name": "WG bojová kalkulačka",
+  "version": "0.1.0",
+  "description": "Na stránce zprávy tajné služby (infiltrace vlády) spočítá útok, obranu a taktické útoky cílové země. Počítá jen po kliknutí, nic neodesílá.",
+  "permissions": ["storage"],
+  "content_scripts": [
+    {
+      "matches": ["*://webgame.cz/wg/*", "*://*.webgame.cz/wg/*"],
+      "js": ["lib/data.js", "lib/model.js", "lib/parser.js", "core.js", "content.js"],
+      "run_at": "document_idle"
+    }
+  ],
+  "browser_specific_settings": {
+    "gecko": { "id": "wg-kalkulacka@dstodu.github.io", "strict_min_version": "109.0" }
+  }
+}
