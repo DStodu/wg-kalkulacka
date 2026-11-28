@@ -8,7 +8,7 @@
   /* ---------- stav ---------- */
   function vychozi() {
     return {
-      varianta: 'pub', tab: 'kalk', sub: 'zeme', rsub: 'rozpis', text: '',
+      varianta: 'pub', tab: 'kalk', sub: 'zeme', rsub: 'takticke', rozpisOtevreny: false, text: '',
       zeme: {
         hlavicka: {}, zrizeni: 'demokracie', rozloha: '', spokojenost: '', spokZeZpravy: '', sila_zbrani: '', vojenske_zakladny: '',
         jednotky: { vojaci: '', tanky: '', stihacky: '', bunkry: '', mechove: '', agenti: '' }, budovy: {},
@@ -34,6 +34,7 @@
   }
   let S;
   try { S = merge(vychozi(), JSON.parse(localStorage.getItem(KEY) || '{}')); } catch (e) { S = vychozi(); }
+  S.rsub = 'takticke';   // stránka se vždy otevře na taktických útocích (záložka Armáda už není)
   const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { /* plné úložiště */ } };
 
   const getPath = (o, p) => p.split('.').reduce((x, k) => (x == null ? x : x[k]), o);
@@ -307,12 +308,7 @@
       ${r.varovani.length ? `<ul class="warn">${r.varovani.map(w => `<li>${esc(w)}</li>`).join('')}</ul>` : ''}
       ${r.situacni.length ? `<ul class="warn sit">${r.situacni.map(s => `<li><b>${esc(s.zdroj)}:</b> ${esc(s.text)} <span class="muted">(${s.takt ? 'započteno v záložce Taktické útoky' : 'situační, není v číslech'})</span></li>`).join('')}</ul>` : ''}`;
 
-    const armada = `
-      <table class="br"><tr><th>Jednotka</th><th class="r">Počet</th><th class="r">Útok</th><th class="r">Obrana</th></tr>
-        ${r.base.rows.map(x => `<tr><td>${x.name}${x.postih ? ` <span class="neg small">${pct(x.postih * 100, 0)} ${zn}</span>` : ''}</td><td class="r">${fmt(x.pocet)}</td><td class="r">${fmt(x.utok)}</td><td class="r">${fmt(x.obrana)}</td></tr>`).join('')}
-        <tr class="sum"><td>Základní síla</td><td></td><td class="r">${fmt(r.base.utok)}</td><td class="r">${fmt(r.base.obrana)}</td></tr></table>
-      <p class="hint">Útok/obrana jednotek: voják 1/1, tank 6/4, stíhačka 6/0, bunkr 0/6, mech 2/3.</p>`;
-
+    const cbCelkem = Math.abs(r.cb.max - r.cb.min) < 0.0005 ? cb(r.cb.mid) : `${cb(r.cb.min)} … ${cb(r.cb.max)}`;
     const rozpis = `
       <h3>Celkový bonus</h3>
       <table class="br">
@@ -321,8 +317,9 @@
         ${cbRow('Zkušenosti', valR(r.zk), 'z generálního štábu', r.zk.src)}
         ${cbRow('Spokojenost', pct(r.spok.efekt), spokTxt, r.spok.neznama ? 'chybi' : 'infiltrace')}
         ${cbRow('Připravenost', pct(r.pr.efekt, 0), `${cs(r.pr.pripravenost, 0)} %`, 'zadano')}
-        <tr class="sum"><td>Celkový bonus</td><td class="r">${Math.abs(r.cb.max - r.cb.min) < 0.0005 ? cb(r.cb.mid) : `${cb(r.cb.min)} … ${cb(r.cb.max)}`}</td></tr>
+        <tr class="sum"><td>Celkový bonus</td><td class="r">${cbCelkem}</td></tr>
       </table>
+      <details class="podrobne" id="rozpis-detail" ${S.rozpisOtevreny ? 'open' : ''}><summary>Podrobný rozpis</summary>
       <p class="hint">(1 + SZ + VZ) × (1 + zkušenosti) × (1 + spokojenost) × (1 + připravenost). Základny a Síla zbraní se sčítají.</p>
 
       <h3>Aditivní bonusy <span class="muted small">(vláda, pokroky, generál, gold, aliance)</span></h3>
@@ -337,7 +334,8 @@
       <div class="formula">útok normální   = ${fmt(r.base.utok)} × ${cs(r.cb.mid, 3)} × ${cs(1 + r.add.utok.total / 100, 2)} = ${fmt(v.utok_normalni.mid)}
 útok taktický   = ${fmt(v.utok_normalni.mid)} × ${cs(r.takt.utok.mult, 3)} = ${fmt(v.utok_takticky.mid)}
 obrana normální = ${fmt(r.base.obrana)} × ${cs(r.cb.mid, 3)} × ${cs(1 + r.add.obrana.total / 100, 2)} = ${fmt(v.obrana_normalni.mid)}
-obrana taktická = ${fmt(v.obrana_normalni.mid)} × ${cs(r.takt.obrana.mult, 3)} = ${fmt(v.obrana_takticka.mid)}</div>`;
+obrana taktická = ${fmt(v.obrana_normalni.mid)} × ${cs(r.takt.obrana.mult, 3)} = ${fmt(v.obrana_takticka.mid)}</div>
+      </details>`;
 
     const takticke = `
       <p class="hint" style="margin:8px 0">Podle helpu (valky.htm 6.2), zatím neověřeno na hře. Každá jednotka 1/1, spojenci nepomáhají,
@@ -346,7 +344,7 @@ obrana taktická = ${fmt(v.obrana_normalni.mid)} × ${cs(r.takt.obrana.mult, 3)}
         ${r.taktickeUtoky.map(t => `<tr><td><b>${t.name}</b><br><span class="muted small">${t.jednotky}${t.pripr ? ' · ' + t.pripr : ''}</span>${t.pozn ? `<br><span class="small warn-t">${esc(t.pozn)}</span>` : ''}</td><td class="r">${fmtM(t.utok)}</td><td class="r">${fmtM(t.obrana)}</td></tr>`).join('')}
       </table>
       <p class="hint">Hodnotu agenta (kolik vojáků nahradí) nastavíš v záložce 1 · Infiltrace u pole Agenti.</p>`;
-    $('#rozpis').innerHTML = { rozpis, armada, takticke }[S.rsub] || rozpis;
+    $('#rozpis').innerHTML = S.rsub === 'rozpis' ? rozpis : takticke;
     $('#btn-kopie').onclick = kopiruj;
   }
 
@@ -553,6 +551,8 @@ obrana taktická = ${fmt(v.obrana_normalni.mid)} × ${cs(r.takt.obrana.mult, 3)}
   function init() {
     $('#paste').value = S.text || '';
     document.addEventListener('input', onInput);
+    // rozbalení podrobného rozpisu přežije přepočet (rozpis se překresluje při každé změně)
+    document.addEventListener('toggle', e => { if (e.target.id === 'rozpis-detail') { S.rozpisOtevreny = e.target.open; save(); } }, true);
     document.addEventListener('change', e => { if (e.target.dataset.k || e.target.dataset.pokrok) onInput(e); });
     document.addEventListener('click', e => {
       const v = e.target.closest('#varianta button');

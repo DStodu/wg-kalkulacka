@@ -242,3 +242,6 @@ svg text { fill: var(--muted); font-size: 11px; }
   #ktabulka { overflow-x: auto; -webkit-overflow-scrolling: touch; }
   #kgraf svg { max-width: 100%; height: auto; }
 }
+details.podrobne { margin-top: 10px; }
+details.podrobne > summary { color: var(--blue); font-size: 13px; }
+details.podrobne[open] > summary { margin-bottom: 4px; }
