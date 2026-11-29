@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "WG bojová kalkulačka",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Na stránce zprávy tajné služby (infiltrace vlády) spočítá útok, obranu a taktické útoky cílové země. Počítá jen po kliknutí, nic neodesílá.",
   "permissions": ["storage"],
   "content_scripts": [

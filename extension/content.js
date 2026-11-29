@@ -160,7 +160,27 @@
     await otevri();
     sbal(false);
     render();
+    zkontrolujVerzi();
   });
+
+  /* ---------- nová verze rozšíření (jednou za den, jen z webu kalkulačky) ---------- */
+  let novaVerze = null;
+  async function zkontrolujVerzi() {
+    try {
+      const rt = (typeof browser !== 'undefined' && browser.runtime) || (typeof chrome !== 'undefined' && chrome.runtime);
+      const moje = rt && rt.getManifest ? rt.getManifest().version : null;
+      if (!moje) return;
+      let z = await nacti('wgk:aktualizace');
+      if (!z || !z.cas || Date.now() - z.cas > X.KONTROLA_PO) {
+        const r = await fetch(X.VERZE_URL, { cache: 'no-store', credentials: 'omit' });
+        if (!r.ok) return;
+        z = { cas: Date.now(), verze: String((await r.json()).verze || '') };
+        uloz('wgk:aktualizace', z);
+      }
+      novaVerze = X.novejsi(z.verze, moje) ? z.verze : null;
+      if (novaVerze && stav) render();
+    } catch (e) { /* bez sítě nevadí */ }
+  }
 
   function genRadek(key, title) {
     const g = stav.nast[key];
@@ -219,6 +239,7 @@
 
     const scroll = telo.scrollTop;
     telo.innerHTML = `
+      ${novaVerze ? `<div class="warn">Je venku nová verze rozšíření ${esc(novaVerze)} — <a href="${esc(X.STAHNOUT_URL)}" target="_blank" rel="noopener">stáhnout a aktualizovat</a>.</div>` : ''}
       <div class="cil">${cil}</div>
       <div class="muted">${esc(zrizeni)} · ${fmt(inp.rozloha)} km² · spokojenost ${inp.spokojenost != null ? cs(inp.spokojenost, 2) + ' %' : '?'}</div>
       <div class="tiles">

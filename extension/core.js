@@ -107,5 +107,20 @@
   /* klíč uložených nastavení: varianta + číslo cílové země */
   const klic = (varianta, hlavicka) => `wgk:${varianta}:${hlavicka && hlavicka.cislo != null ? hlavicka.cislo : '?'}`;
 
-  return { KALKULACKA, PRIPRAVENOST, ZK_DEFAULT, variantaZHostu, nastaveniVychozi, textZeStranky, jeZprava, vstupZeZpravy, spocitej, odkaz, b64url, klic };
+  /* Aktualizace: rozšíření se instaluje ze zipu, sám se neaktualizuje. Panel jednou za den
+   * (a jen po kliknutí na Spočítat) stáhne verze.json z webu kalkulačky — ne ze serveru hry. */
+  const VERZE_URL = KALKULACKA + 'rozsireni/verze.json';
+  const STAHNOUT_URL = KALKULACKA + 'rozsireni.html';
+  const KONTROLA_PO = 24 * 3600 * 1000;
+  /* je verze a novější než b? („0.10.0“ > „0.9.3“) */
+  function novejsi(a, b) {
+    const pa = String(a || '').split('.').map(n => parseInt(n, 10) || 0);
+    const pb = String(b || '').split('.').map(n => parseInt(n, 10) || 0);
+    for (let i = 0; i < Math.max(pa.length, pb.length); i++) {
+      if ((pa[i] || 0) !== (pb[i] || 0)) return (pa[i] || 0) > (pb[i] || 0);
+    }
+    return false;
+  }
+
+  return { KALKULACKA, PRIPRAVENOST, ZK_DEFAULT, VERZE_URL, STAHNOUT_URL, KONTROLA_PO, variantaZHostu, nastaveniVychozi, textZeStranky, jeZprava, vstupZeZpravy, spocitej, odkaz, b64url, klic, novejsi };
 });

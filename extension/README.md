@@ -10,16 +10,24 @@ rychlou volbou připravenosti a generálů a odkazem do celé kalkulačky.
 - Nastavení panelu (připravenost, spokojenost, generálové, pokroky, zkušenosti) si pamatuje zvlášť pro každou cílovou zemi.
 - „Otevřít celou kalkulačku“ předá zprávu za `#` v adrese — ta se na server neposílá a kalkulačka ji po načtení z adresy smaže.
 
-## Instalace (zatím ručně)
+## Instalace
 
-Model, data a parser jsou kopie z `js/` — po každé změně v `js/` spusť:
+Návod a zip ke stažení: https://dstodu.github.io/wg-kalkulacka/rozsireni.html
+
+**Chrome / Edge / Brave:** rozbalit zip → `chrome://extensions` → zapnout *Režim pro vývojáře* →
+*Načíst rozbalené* → vybrat složku `wg-kalkulacka-rozsireni` (ta s `manifest.json`).
+Aktualizace: nový zip rozbalit přes starou složku a u rozšíření kliknout na ↻ (panel na novou verzi upozorní).
+
+**Firefox (na zkoušku):** `about:debugging#/runtime/this-firefox` → *Načíst dočasný doplněk* → vybrat `manifest.json`;
+v `about:addons` povolit přístup na webgame.cz. Vydrží do restartu prohlížeče.
+
+## Vývoj
+
+Model, data a parser jsou kopie z `js/`. Po každé změně v `js/` nebo v rozšíření (a při nové verzi
+zvýšit `version` v `manifest.json`) spusť:
 
 ```
 node extension/build.js
 ```
 
-**Chrome / Edge:** `chrome://extensions` → zapnout *Režim pro vývojáře* → *Načíst nerozbalené* → vybrat složku `extension`.
-
-**Firefox:** `about:debugging#/runtime/this-firefox` → *Načíst dočasný doplněk* → vybrat `extension/manifest.json`
-(dočasný doplněk vydrží do restartu prohlížeče; natrvalo je potřeba podpis přes addons.mozilla.org).
-Ve Firefoxu je potřeba rozšíření povolit přístup na webgame.cz (Spravovat rozšíření → Oprávnění).
+Zkopíruje `lib/`, zabalí `rozsireni/wg-kalkulacka-rozsireni.zip` a zapíše `rozsireni/verze.json`.

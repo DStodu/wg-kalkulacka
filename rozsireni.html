@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="cs">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Rozšíření prohlížeče — WG bojová kalkulačka</title>
+<link rel="stylesheet" href="css/style.css">
+<style>
+  .zal { max-width: 680px; margin: 0 auto; padding: 16px; }
+  .zal h1 { font-size: 1.35rem; margin: 0 0 4px; }
+  .zal h2 { font-size: 1.05rem; margin: 22px 0 6px; }
+  .zal ol, .zal ul { padding-left: 1.3em; } .zal li { margin: 6px 0; }
+  .zal code { font-size: .92em; }
+  .stahni { display: inline-block; padding: 10px 18px; border-radius: 8px; background: #fc6; color: #1d2b44; font-weight: 700; text-decoration: none; }
+</style>
+</head>
+<body>
+<main class="zal">
+  <p><a href="./">← Kalkulačka</a></p>
+  <h1>Rozšíření prohlížeče</h1>
+  <p class="muted">Na stránce <b>Zpráva tajné služby</b> přidá tlačítko <b>Spočítat</b>. Po kliknutí ukáže vedle zprávy útok, obranu
+    a taktické útoky cílové země; připravenost, spokojenost, generály a pokroky jde rovnou měnit a pamatují se pro každou zemi.
+    Počítá jen po kliknutí a na server hry nic neposílá.</p>
+  <p><a class="stahni" id="stahni" href="rozsireni/wg-kalkulacka-rozsireni.zip" download>Stáhnout rozšíření</a>
+    <span class="muted" id="verze"></span></p>
+
+  <h2>Instalace — Chrome, Edge, Brave, Opera</h2>
+  <ol>
+    <li>Stažený zip rozbal. Vznikne složka <b>wg-kalkulacka-rozsireni</b> — dej ji někam, kde zůstane
+      (třeba do Dokumentů), rozšíření se z ní načítá pořád. Když ji smažeš, přestane fungovat.</li>
+    <li>Do adresního řádku napiš <code>chrome://extensions</code> (v Edge <code>edge://extensions</code>).</li>
+    <li>Vpravo nahoře zapni <b>Režim pro vývojáře</b> (Developer mode).</li>
+    <li>Klikni na <b>Načíst rozbalené</b> (Load unpacked) a vyber složku <b>wg-kalkulacka-rozsireni</b>
+      — tu, ve které je soubor <code>manifest.json</code>.</li>
+    <li>Otevři ve hře zprávu tajné služby (nebo ji obnov) — vedle nadpisu je tlačítko <b>Spočítat</b>.</li>
+  </ol>
+  <p class="hint">Prohlížeč může občas upozornit, že máš zapnutá rozšíření v režimu pro vývojáře — to je kvůli instalaci mimo obchod, stačí zavřít.</p>
+
+  <h2>Aktualizace</h2>
+  <p>Rozšíření se samo neaktualizuje. Když vyjde nová verze, panel v hře to napíše. Pak:</p>
+  <ol>
+    <li>Stáhni nový zip a jeho obsah rozbal <b>přes</b> starou složku (nahraď soubory).</li>
+    <li>Na <code>chrome://extensions</code> u WG bojové kalkulačky klikni na šipku <b>Znovu načíst</b> (↻).</li>
+  </ol>
+  <p class="hint">Uložené nastavení zemí zůstane. Rozšíření zjišťuje novou verzi jednou za den, a to jen z tohoto webu.</p>
+
+  <h2>Firefox</h2>
+  <p>Na zkoušku: <code>about:debugging#/runtime/this-firefox</code> → <b>Načíst dočasný doplněk</b> → vybrat <code>manifest.json</code>
+    z rozbalené složky; pak v <code>about:addons</code> u rozšíření povolit přístup k webgame.cz. Vydrží do restartu Firefoxu.</p>
+
+  <h2>Mobil</h2>
+  <p>Na telefonu rozšíření v Chrome nefungují — použij <a href="zalozka.html">záložku pro mobil</a>.</p>
+</main>
+<script>
+  fetch('rozsireni/verze.json', { cache: 'no-store' }).then(function (r) { return r.json(); }).then(function (d) {
+    document.getElementById('verze').textContent = 'verze ' + d.verze;
+  }).catch(function () {});
+</script>
+</body>
+</html>
