@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         WG mobil
 // @namespace    https://dstodu.github.io/wg-kalkulacka/
-// @version      0.1.0
+// @version      0.2.0
 // @description  Mobilní vzhled pro Webgame a Gold Webgame: vysouvací menu, velká tlačítka, nic se nemusí zvětšovat. Jen mění zobrazení, nic sám nedělá a nic neodesílá.
 // @match        *://webgame.cz/wg/*
 // @match        *://*.webgame.cz/wg/*
@@ -49,7 +49,7 @@
   var S = 'html.wgm.wgm-hra';      // jen stránky hry s levým menu
   var css = [
     // přidané prvky jsou mimo mobilní vzhled skryté (na počítači se nic nemění)
-    '#wgm-bar, #wgm-zastena, #wgm-klasik, #wgm-mobil { display: none; }',
+    '#wgm-bar, #wgm-zastena, #wgm-nav, #wgm-dole, #wgm-stav, #wgm-mobil { display: none; }',
     M + ' {',
     // ---- základ ----
     S + ' body { font-size: 15px; -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }',
@@ -72,28 +72,67 @@
     '#wgm-bar .wgm-t { flex: 1; min-width: 0; font-weight: 700; color: #ff9933; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }',
     '#wgm-bar .wgm-k { flex: none; text-align: right; font-size: 12px; color: #aaa; line-height: 1.25; }',
     '#wgm-bar .wgm-k b { color: #ffe900; font-size: 14px; }',
-    // ---- levé menu jako vysouvací panel ----
-    S + ' #left_menu { top: 54px; left: 0; bottom: 0; height: auto; width: min(84vw, 320px); z-index: 10000; overflow-y: auto;',
-    '  -webkit-overflow-scrolling: touch; overscroll-behavior: contain; background: #161616; transform: translateX(-102%);',
-    '  transition: transform .18s ease-out; box-shadow: 6px 0 24px rgba(0,0,0,.7); }',
-    S + ' body.wgm-open #left_menu { transform: none; }',
+    // ---- původní levé menu se skryje, místo něj vlastní panel (#wgm-nav) a spodní lišta (#wgm-dole) ----
+    S + ' #left_menu { display: none !important; }',
+    S + ' #content { padding-bottom: calc(84px + env(safe-area-inset-bottom)); }',
     S + ' #wgm-zastena { display: block; }',
     '#wgm-zastena { display: none; position: fixed; inset: 54px 0 0 0; z-index: 9999; background: rgba(0,0,0,.55); opacity: 0; pointer-events: none; transition: opacity .18s; }',
     'body.wgm-open #wgm-zastena { opacity: 1; pointer-events: auto; }',
-    S + ' #left_menu .menu { border: 0; }',
-    S + ' #left_menu ul li { text-align: left; padding: 0; }',
-    S + ' #left_menu > ul > li { margin-bottom: 6px; }',
-    S + ' #left_menu a { display: block; padding: 12px 16px; font-size: 16px; line-height: 1.25; }',
-    S + ' #left_menu ul li ul li ul { background: #202020; padding: 2px 0 6px; }',
-    S + ' #left_menu ul li ul li ul li a { font-size: 15px; line-height: 1.25; padding: 10px 16px 10px 30px; color: #b9b9b9; }',
-    S + ' #left_menu li:not(.wgm-rozbal) > a:not([href]) + ul { display: none !important; }',
-    S + ' #left_menu li.wgm-rozbal > a:not([href]) + ul { display: block !important; }',
-    S + ' #left_menu a:not([href])::after { content: "\\25B8"; float: right; opacity: .55; }',
-    S + ' #left_menu li.wgm-rozbal > a:not([href])::after { content: "\\25BE"; }',
-    S + ' #left_menu a.wgm-zde { color: #ff9933; }',
-    S + ' #left_menu #wgm-klasik { display: block; }',
-    '#wgm-klasik { display: none; margin: 14px 16px 24px; padding: 10px; width: calc(100% - 32px); font-size: 14px; color: #ccc;',
+    S + ' #wgm-nav { display: block; }',
+    '#wgm-nav { display: none; position: fixed; top: 54px; left: 0; bottom: 0; width: min(88vw, 360px); z-index: 10000; overflow-y: auto;',
+    '  -webkit-overflow-scrolling: touch; overscroll-behavior: contain; background: #151515; border-right: 1px solid #333;',
+    '  transform: translateX(-102%); transition: transform .18s ease-out; box-shadow: 6px 0 24px rgba(0,0,0,.7);',
+    '  font: 15px/1.25 verdana, arial, sans-serif; padding-bottom: calc(72px + env(safe-area-inset-bottom)); box-sizing: border-box; }',
+    'body.wgm-open #wgm-nav { transform: none; }',
+    '#wgm-nav .wgm-skryt { display: none !important; }',
+    '#wgm-nav .wgm-n-hledat { position: sticky; top: 0; z-index: 1; padding: 10px 12px; background: #151515; border-bottom: 1px solid #2a2a2a; }',
+    '#wgm-nav .wgm-n-hledat input { width: 100%; box-sizing: border-box; min-height: 44px; padding: 8px 12px; font-size: 16px; color: #eee;',
+    '  background: #222; border: 1px solid #444; border-radius: 10px; }',
+    '#wgm-nav .wgm-n-info { display: none; padding: 10px 14px; font-size: 13px; color: #ffcc33; background: #262010; }',
+    '#wgm-nav.wgm-upravy .wgm-n-info { display: block; }',
+    '#wgm-nav .wgm-n-zeme { display: flex; align-items: center; gap: 8px; padding: 10px 14px; color: #999; font-size: 13px; border-bottom: 1px solid #222; }',
+    '#wgm-nav .wgm-n-zeme:empty, #wgm-nav.wgm-hleda .wgm-n-zeme { display: none; }',
+    '#wgm-nav .wgm-n-zeme a, #wgm-nav .wgm-n-zeme b { min-width: 44px; padding: 9px 0; text-align: center; border: 1px solid #444; border-radius: 8px;',
+    '  font-size: 15px; color: #d5e396; text-decoration: none; }',
+    '#wgm-nav .wgm-n-zeme b { color: #1b1b1b; background: #8fd16a; border-color: #8fd16a; }',
+    '#wgm-nav .wgm-n-blok + .wgm-n-blok { border-top: 8px solid #0c0c0c; }',
+    '#wgm-nav .wgm-n-radek { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 50px; margin: 0; padding: 0 14px; box-sizing: border-box;',
+    '  font: inherit; font-size: 16px; color: #e6e6e6; text-align: left; background: none; border: 0; border-bottom: 1px solid #222; border-radius: 0; text-decoration: none; }',
+    '#wgm-nav .wgm-n-ikona, #wgm-dole .wgm-n-ikona { width: 26px; flex: none; text-align: center; font-size: 19px; line-height: 1; }',
+    '#wgm-nav .wgm-n-text { flex: 1; min-width: 0; }',
+    '#wgm-nav .wgm-n-znacka { flex: none; padding: 2px 8px; border-radius: 10px; background: #2d3540; color: #7cc7ff; font-size: 12px; }',
+    '#wgm-nav button.wgm-n-radek::after { content: "\\25B8"; color: #777; }',
+    '#wgm-nav .wgm-otevrena > button.wgm-n-radek::after, #wgm-nav.wgm-hleda button.wgm-n-radek::after { content: "\\25BE"; }',
+    '#wgm-nav .wgm-zde > button.wgm-n-radek, #wgm-nav a.wgm-n-radek.wgm-zde { color: #ff9933; }',
+    '#wgm-nav .wgm-n-pol { display: none; grid-template-columns: 1fr 1fr; gap: 6px; padding: 8px 12px 12px 50px; background: #1a1a1a; border-bottom: 1px solid #222; }',
+    '#wgm-nav .wgm-otevrena > .wgm-n-pol, #wgm-nav.wgm-hleda .wgm-n-pol, #wgm-nav.wgm-upravy .wgm-n-pol { display: grid; }',
+    '#wgm-nav .wgm-n-pol a { display: flex; align-items: center; min-height: 44px; padding: 6px 10px; box-sizing: border-box; font-size: 14px; color: #d5e396;',
+    '  background: #262626; border: 1px solid #343434; border-radius: 8px; text-decoration: none; overflow-wrap: anywhere; }',
+    '#wgm-nav .wgm-n-pol a.wgm-zde { color: #ff9933; border-color: #ff9933; }',
+    '#wgm-nav.wgm-upravy a[data-wgm-h] { position: relative; padding-right: 22px; }',
+    '#wgm-nav.wgm-upravy a[data-wgm-h]::after { content: "\\2606"; position: absolute; right: 6px; top: 50%; transform: translateY(-50%); color: #888; font-size: 16px; }',
+    '#wgm-nav.wgm-upravy a[data-wgm-h].wgm-pin::after { content: "\\2605"; color: #ffcc33; }',
+    '#wgm-nav .wgm-n-pata { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; padding: 14px 12px; border-top: 8px solid #0c0c0c; }',
+    '#wgm-nav .wgm-n-pata button { display: block; width: 100%; min-height: 44px; margin: 0; padding: 6px; font: 14px verdana, arial, sans-serif; color: #ccc;',
     '  background: #2a2a2a; border: 1px solid #4a4a4a; border-radius: 8px; }',
+    // spodní lišta: oblíbené stránky (volí si hráč) a menu, na dosah palce
+    S + ' #wgm-dole { display: flex; }',
+    '#wgm-dole { display: none; position: fixed; left: 0; right: 0; bottom: 0; z-index: 10002; height: calc(60px + env(safe-area-inset-bottom));',
+    '  padding-bottom: env(safe-area-inset-bottom); box-sizing: border-box; background: #1b1b1b; border-top: 1px solid #3a3a3a;',
+    '  font: 11px/1.15 verdana, arial, sans-serif; }',
+    '#wgm-dole a, #wgm-dole button { flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px;',
+    '  margin: 0; padding: 4px 2px; color: #bbb; background: none; border: 0; border-radius: 0; text-decoration: none; font: inherit; min-height: 0; }',
+    '#wgm-dole .wgm-d-t { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }',
+    '#wgm-dole .wgm-zde { color: #ff9933; }',
+    // přehled surovin místo stavové tabulky (hodnoty opsané z #uLista)
+    S + '.wgm-ma-stav #uLista { display: none; }',
+    S + ' #wgm-stav { display: grid; }',
+    '#wgm-stav { display: none; grid-template-columns: 1fr 1fr; gap: 6px; margin: 2px 0 8px; font-family: verdana, arial, sans-serif; text-align: left; }',
+    '#wgm-stav > div { min-width: 0; padding: 6px 10px; background: #1d1d1d; border: 1px solid #333; border-radius: 8px; }',
+    '#wgm-stav .wgm-s-l { font-size: 11px; color: #999; }',
+    '#wgm-stav .wgm-s-v { font-size: 15px; font-weight: 700; color: #eee; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }',
+    '#wgm-stav .wgm-s-z { font-size: 12px; color: #aaa; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }',
+    '#wgm-stav .plus { color: #55dd55; } #wgm-stav .minus { color: #ff5555; }',
     // ---- podmenu stránky: vodorovně posuvná tlačítka ----
     S + ' #uMenu ul { display: flex; gap: 6px; overflow-x: auto; padding: 8px 0 6px; -webkit-overflow-scrolling: touch; scrollbar-width: none; }',
     S + ' #uMenu ul::-webkit-scrollbar { display: none; }',
@@ -122,17 +161,18 @@
     S + ' .wgm-obsah table.wgm-karty tr.wgm-k-hlav > * { display: none; }',
     S + ' .wgm-obsah table.wgm-karty tr.wgm-k-hlav > .wgm-k-titul { display: block; text-align: left; padding: 10px 4px 6px; font-size: 15px; }',
     S + ' .wgm-obsah table.wgm-karty tr.wgm-k-sekce > * { text-align: center; padding: 8px 4px; }',
-    // karta = mřížka se dvěma údaji vedle sebe; název a dlouhé údaje přes celou šířku
-    S + ' .wgm-obsah table.wgm-karty tr.wgm-k-radek { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 14px;',
-    '  margin: 0 0 8px; padding: 4px 10px; border: 1px solid #3a3a3a; border-radius: 8px; background: #1d1d1d; }',
-    S + ' .wgm-obsah table.wgm-karty tr.wgm-k-radek > .wgm-k-nazev { order: -1; grid-column: 1 / -1; }',
-    S + ' .wgm-obsah table.wgm-karty tr.wgm-k-radek > .wgm-k-cely { grid-column: 1 / -1; }',
-    // buňka: popisek vlevo (float), obsah vpravo; dlouhý obsah se zalomí pod popisek
-    S + ' .wgm-obsah table.wgm-karty tr.wgm-k-radek > * { padding: 5px 0; border: 0; background: transparent; text-align: right; white-space: normal; overflow: hidden; }',
-    S + ' .wgm-obsah table.wgm-karty tr.wgm-k-radek > [data-wgm-l]::before { content: attr(data-wgm-l); float: left; margin-right: 10px; padding-top: 2px; text-align: left;',
+    // karta: název nahoře, pod ním řádky „popisek … hodnota“ (sloupec, ať se nic nezalamuje)
+    S + ' .wgm-obsah table.wgm-karty tr.wgm-k-radek { display: flex; flex-direction: column;',
+    '  margin: 0 0 8px; padding: 2px 12px; border: 1px solid #3a3a3a; border-radius: 8px; background: #1d1d1d; }',
+    S + ' .wgm-obsah table.wgm-karty tr.wgm-k-radek > .wgm-k-nazev { order: -1; }',
+    // buňka: popisek vlevo (float), hodnota vpravo; dlouhý obsah pod popiskem
+    S + ' .wgm-obsah table.wgm-karty tr.wgm-k-radek > * { padding: 7px 0; border: 0; border-top: 1px solid #2b2b2b; background: transparent;',
+    '  text-align: right; white-space: normal; overflow: hidden; }',
+    S + ' .wgm-obsah table.wgm-karty tr.wgm-k-radek > [data-wgm-l]::before { content: attr(data-wgm-l); float: left; margin-right: 12px; padding-top: 1px; text-align: left;',
     '  color: #9a9a9a; font-size: 13px; font-weight: normal; }',
-    S + ' .wgm-obsah table.wgm-karty tr.wgm-k-radek > .wgm-k-nazev { text-align: left; font-weight: 700; font-size: 15px;',
-    '  padding: 6px 0; border-bottom: 1px solid #333; }',
+    S + ' .wgm-obsah table.wgm-karty tr.wgm-k-radek > .wgm-k-cely { text-align: left; }',
+    S + ' .wgm-obsah table.wgm-karty tr.wgm-k-radek > .wgm-k-cely::before { float: none; display: block; margin: 0 0 3px; }',
+    S + ' .wgm-obsah table.wgm-karty tr.wgm-k-radek > .wgm-k-nazev { text-align: left; font-weight: 700; font-size: 15px; padding: 8px 0 7px; border-top: 0; }',
     S + ' .wgm-obsah table.wgm-karty tr.wgm-k-radek > :empty { display: none; }',
     // formulář, který přetéká jen trochu: menší okraje a políčka
     S + ' .wgm-obsah table.wgm-tesna td, ' + S + ' .wgm-obsah table.wgm-tesna th { padding: 4px 2px; font-size: 13px; }',
@@ -218,30 +258,25 @@
     prepis();
     if (odpocet && window.MutationObserver) new MutationObserver(prepis).observe(odpocet, { childList: true, characterData: true, subtree: true });
 
-    // skupiny menu rozbalit klepnutím; aktuální stránku zvýraznit a její skupinu rozbalit
+    // aktuální stránka podle p= a s= v adrese (3 = přesně, 2 = p i s, 1 = jen p)
     var zde = location.search.replace(/^\?/, '');
     var p = /(?:^|&)p=([^&]*)/.exec(zde), s = /(?:^|&)s=([^&]*)/.exec(zde);
-    function jeZde(a) {
-      var h = a.getAttribute('href') || '';
-      if (!p || h.indexOf('index.php?') !== 0) return false;
+    function skore(h) {
+      if (!p || !h || h.indexOf('index.php?') !== 0) return 0;
+      if (h === 'index.php' + location.search) return 3;
       var hp = /[?&]p=([^&]*)/.exec(h), hs = /[?&]s=([^&]*)/.exec(h);
-      return !!hp && hp[1] === p[1] && (!s || !hs || hs[1] === s[1]);
+      if (!hp || hp[1] !== p[1]) return 0;
+      if (s && hs) return hs[1] === s[1] ? 2 : 0;
+      return 1;
     }
-    menu.querySelectorAll('a').forEach(function (a) {
-      if (!a.hasAttribute('href')) {
-        a.setAttribute('role', 'button');
-        a.addEventListener('click', function (e) {
-          if (!html.classList.contains('wgm') || !matchMedia('(max-width: ' + SIRKA + 'px)').matches) return;
-          e.preventDefault();
-          e.stopImmediatePropagation();
-          a.parentElement.classList.toggle('wgm-rozbal');
-        }, true);
-      } else if (jeZde(a)) {
-        a.classList.add('wgm-zde');
-        var li = a.closest('ul') && a.closest('ul').parentElement;
-        if (li && li.tagName === 'LI') li.classList.add('wgm-rozbal');
-      }
-    });
+    function jeZde(a) { return skore(a.getAttribute('href') || '') > 0; }
+
+    // vlastní menu a spodní lišta, postavené z odkazů původního menu
+    var m = postavMenu(menu, skore, otevri, body);
+    body.appendChild(m.nav);
+    body.appendChild(m.dole);
+    postavStav();
+
     var aktivni = null;
     doc.querySelectorAll('#uMenu a').forEach(function (a) {
       if (!aktivni && jeZde(a)) { aktivni = a; a.classList.add('wgm-zde'); setTimeout(function () { a.scrollIntoView({ block: 'nearest', inline: 'center' }); }, 0); }
@@ -251,13 +286,7 @@
     if (!aktivni && h1) h1.classList.add('wgm-h1');
     lista.querySelector('.wgm-t').textContent = text(aktivni) || text(h1) || doc.title;
 
-    // přepínání mobilní / klasický vzhled
-    var klasik = doc.createElement('button');
-    klasik.type = 'button';
-    klasik.id = 'wgm-klasik';
-    klasik.textContent = 'Klasický vzhled';
-    klasik.addEventListener('click', function () { nastav(false); });
-    menu.appendChild(klasik);
+    // zpět na mobilní vzhled (Klasický vzhled je v menu)
     var mobil = doc.createElement('button');
     mobil.type = 'button';
     mobil.id = 'wgm-mobil';
@@ -269,6 +298,227 @@
     prepocet();
     var t;
     window.addEventListener('resize', function () { clearTimeout(t); t = setTimeout(prepocet, 150); });
+  }
+
+  // ---- vlastní menu ----
+  // Postaví se z odkazů původního levého menu (to se jen skryje), takže sedí i na Gold WG.
+  // Jsou to obyčejné odkazy: stránku otevře až klepnutí hráče.
+  var IKONY = { pracovna: '🏠', vlada: '🏛️', archiv: '🗄️', detaily: '📊', budovy: '🏗️', technologie: '🔬', svetovy_trh: '💱',
+    domtrh: '🏪', valka: '⚔️', rozvedka: '🕵️', dotace: '🏭', mail: '✉️', forum: '💬', spojenectvi: '🤝', aliance: '🛡️',
+    konflikty: '🔥', najit: '🔍', zebricek: '🏆', antimulti: '🚫', logout: '🚪' };
+  var KLIC_LISTA = 'wgm-lista';
+  var MAX_LISTA = 4;
+  var VYCHOZI_LISTA = ['index.php?p=detaily&s=detaily', 'index.php?p=budovy&s=budostav', 'index.php?p=valka&s=utok', 'index.php?p=mail'];
+  var INFO_LISTA = 'Klepnutím vyber až ' + MAX_LISTA + ' stránky do spodní lišty (★ = vybraná).';
+
+  function ikona(h) {
+    h = h || '';
+    if (/help\./.test(h)) return '❓';
+    if (/blok\.php/.test(h)) return '📝';
+    var m = /[?&]p=([^&]*)/.exec(h);
+    return (m && IKONY[m[1]]) || '•';
+  }
+  function bezDiakritiky(t) { return t.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase(); }
+  function novy(tag, trida, obsah) {
+    var e = doc.createElement(tag);
+    if (trida) e.className = trida;
+    if (obsah != null) e.textContent = obsah;
+    return e;
+  }
+  function nactiListu() {
+    try { var x = JSON.parse(localStorage.getItem(KLIC_LISTA)); if (Array.isArray(x)) return x.slice(0, MAX_LISTA); } catch (e) { /* nic */ }
+    return VYCHOZI_LISTA.slice();
+  }
+  function ulozListu(x) { try { localStorage.setItem(KLIC_LISTA, JSON.stringify(x)); } catch (e) { /* soukromý režim */ } }
+
+  function postavMenu(menu, skore, otevri, body) {
+    var nav = novy('nav');
+    nav.id = 'wgm-nav';
+    nav.setAttribute('aria-label', 'Menu hry');
+    var hledat = novy('div', 'wgm-n-hledat');
+    var vstup = novy('input');
+    vstup.type = 'search';
+    vstup.placeholder = 'Hledat stránku…';
+    vstup.setAttribute('aria-label', 'Hledat stránku');
+    hledat.appendChild(vstup);
+    nav.appendChild(hledat);
+    var info = novy('div', 'wgm-n-info', INFO_LISTA);
+    nav.appendChild(info);
+    var zeme = novy('div', 'wgm-n-zeme');
+    nav.appendChild(zeme);
+
+    var odkazy = [];   // { a, h, text, hledej, skore, skupina }
+    function odkaz(x, trida, sIkonou, skupina, nazevSkupiny) {
+      var h = x.getAttribute('href');
+      var a = novy('a', trida);
+      a.setAttribute('href', h);
+      a.setAttribute('data-wgm-h', h);
+      if (x.getAttribute('target')) { a.setAttribute('target', x.getAttribute('target')); a.setAttribute('rel', 'noopener'); }
+      if (sIkonou) a.appendChild(novy('span', 'wgm-n-ikona', ikona(h)));
+      a.appendChild(novy('span', 'wgm-n-text', text(x)));
+      odkazy.push({ a: a, h: h, text: text(x), hledej: bezDiakritiky(text(x) + ' ' + (nazevSkupiny || '')), skore: skore(h), skupina: skupina });
+      return a;
+    }
+
+    var konec = doc.createDocumentFragment();
+    menu.querySelectorAll(':scope > ul > li').forEach(function (blokLi) {
+      var blok = novy('div', 'wgm-n-blok');
+      blokLi.querySelectorAll(':scope > ul > li').forEach(function (li) {
+        var a0 = li.querySelector(':scope > a');
+        var h = a0 && a0.getAttribute('href');
+        if (h && /[?&]lchange=/.test(h)) {
+          // přepnutí země: aktuální je jen text, ostatní odkazy
+          zeme.appendChild(novy('span', null, 'Země'));
+          li.querySelectorAll('a[href], span').forEach(function (x) {
+            if (x.tagName === 'A') { var z = novy('a', null, text(x)); z.setAttribute('href', x.getAttribute('href')); zeme.appendChild(z); }
+            else if (text(x)) zeme.appendChild(novy('b', null, text(x)));
+          });
+          return;
+        }
+        // Std./Quick menu mění nastavení účtu pro počítač, na telefonu k ničemu
+        if (!a0 || /[?&]change=/.test(h || '')) return;
+        var sub = li.querySelector(':scope > ul');
+        if (sub && sub.querySelector('a[href]')) {
+          var sk = novy('div', 'wgm-n-sk');
+          var tl = novy('button', 'wgm-n-radek');
+          tl.type = 'button';
+          tl.setAttribute('aria-expanded', 'false');
+          tl.appendChild(novy('span', 'wgm-n-ikona', ikona(sub.querySelector('a[href]').getAttribute('href'))));
+          tl.appendChild(novy('span', 'wgm-n-text', text(a0)));
+          tl.addEventListener('click', function () {
+            var o = !sk.classList.contains('wgm-otevrena');
+            sk.classList.toggle('wgm-otevrena', o);
+            tl.setAttribute('aria-expanded', o ? 'true' : 'false');
+          });
+          var pol = novy('div', 'wgm-n-pol');
+          sub.querySelectorAll('a[href]').forEach(function (x) { pol.appendChild(odkaz(x, '', false, sk, text(a0))); });
+          sk.appendChild(tl);
+          sk.appendChild(pol);
+          blok.appendChild(sk);
+        } else if (h) {
+          var r = odkaz(a0, 'wgm-n-radek', true, null, '');
+          var znacka = li.querySelector(':scope > span');
+          if (znacka && text(znacka)) r.appendChild(novy('span', 'wgm-n-znacka', text(znacka).replace(/[()]/g, '')));
+          blok.appendChild(r);
+        }
+      });
+      if (!blok.children.length) return;
+      // Help, Zápisník, Odhlásit (nic ze hry) až na konec menu
+      var vedlejsi = [].every.call(blok.querySelectorAll('a[data-wgm-h]'), function (a) {
+        var h = a.getAttribute('data-wgm-h');
+        return h.indexOf('index.php?p=') !== 0 || /[?&]p=logout/.test(h);
+      });
+      (vedlejsi ? konec : nav).appendChild(blok);
+    });
+    nav.appendChild(konec);
+
+    // aktuální stránka: zvýraznit a rozbalit její skupinu
+    var nej = 0;
+    odkazy.forEach(function (o) { nej = Math.max(nej, o.skore); });
+    odkazy.forEach(function (o) {
+      if (!nej || o.skore !== nej) return;
+      o.a.classList.add('wgm-zde');
+      if (o.skupina) o.skupina.classList.add('wgm-otevrena', 'wgm-zde');
+    });
+
+    // hledání: filtruje podle názvu stránky i skupiny, bez ohledu na diakritiku
+    vstup.addEventListener('input', function () {
+      var q = bezDiakritiky(vstup.value.trim());
+      nav.classList.toggle('wgm-hleda', !!q);
+      odkazy.forEach(function (o) { o.a.classList.toggle('wgm-skryt', !!q && o.hledej.indexOf(q) < 0); });
+      nav.querySelectorAll('.wgm-n-sk, .wgm-n-blok').forEach(function (b) {
+        b.classList.toggle('wgm-skryt', !!q && !b.querySelector('a[data-wgm-h]:not(.wgm-skryt)'));
+      });
+    });
+
+    // spodní lišta s oblíbenými stránkami
+    var lista = nactiListu();
+    var dole = novy('nav');
+    dole.id = 'wgm-dole';
+    dole.setAttribute('aria-label', 'Oblíbené stránky');
+    function postavListu() {
+      dole.textContent = '';
+      lista.forEach(function (h) {
+        var o = odkazy.filter(function (x) { return x.h === h; })[0];
+        if (!o) return;
+        var a = novy('a', o.a.classList.contains('wgm-zde') ? 'wgm-zde' : '');
+        a.setAttribute('href', h);
+        a.appendChild(novy('span', 'wgm-n-ikona', ikona(h)));
+        a.appendChild(novy('span', 'wgm-d-t', o.text));
+        dole.appendChild(a);
+      });
+      var tm = novy('button');
+      tm.type = 'button';
+      tm.appendChild(novy('span', 'wgm-n-ikona', '☰'));
+      tm.appendChild(novy('span', 'wgm-d-t', 'Menu'));
+      tm.addEventListener('click', function () { otevri(!body.classList.contains('wgm-open')); });
+      dole.appendChild(tm);
+    }
+    function oznacVybrane() { odkazy.forEach(function (o) { o.a.classList.toggle('wgm-pin', lista.indexOf(o.h) >= 0); }); }
+    postavListu();
+    oznacVybrane();
+
+    // úprava lišty: v režimu úprav klepnutí na stránku ji přidá/odebere, místo otevření
+    nav.addEventListener('click', function (e) {
+      if (!nav.classList.contains('wgm-upravy')) return;
+      var a = e.target.closest && e.target.closest('a[data-wgm-h]');
+      if (!a) return;
+      e.preventDefault();
+      var h = a.getAttribute('data-wgm-h'), i = lista.indexOf(h);
+      if (i >= 0) lista.splice(i, 1);
+      else if (lista.length < MAX_LISTA) lista.push(h);
+      else { info.textContent = 'Lišta je plná (' + MAX_LISTA + ' stránky). Nejdřív klepnutím nějakou odeber.'; return; }
+      info.textContent = INFO_LISTA;
+      ulozListu(lista);
+      oznacVybrane();
+      postavListu();
+    });
+
+    var pata = novy('div', 'wgm-n-pata');
+    var upravit = novy('button', null, 'Upravit lištu');
+    upravit.type = 'button';
+    upravit.addEventListener('click', function () {
+      var on = !nav.classList.contains('wgm-upravy');
+      nav.classList.toggle('wgm-upravy', on);
+      upravit.textContent = on ? 'Hotovo' : 'Upravit lištu';
+      info.textContent = INFO_LISTA;
+      if (on) nav.scrollTop = 0;
+    });
+    var klasik = novy('button', null, 'Klasický vzhled');
+    klasik.type = 'button';
+    klasik.id = 'wgm-klasik';
+    klasik.addEventListener('click', function () { nastav(false); });
+    pata.appendChild(upravit);
+    pata.appendChild(klasik);
+    nav.appendChild(pata);
+    return { nav: nav, dole: dole };
+  }
+
+  // Přehled surovin: hodnoty se opíšou (zkopírují) z #uLista, originál se skryje.
+  // Kolo je v horní liště, proto se jeho buňka vynechá.
+  function postavStav() {
+    var u = doc.getElementById('uLista'), kam = doc.getElementById('uMenu');
+    if (!u || !kam) return;
+    var stav = novy('div');
+    stav.id = 'wgm-stav';
+    u.querySelectorAll('td').forEach(function (td) {
+      var st = td.querySelector(':scope > strong');
+      if (!st) return;
+      var nazev = text(st).replace(/:\s*$/, '');
+      if (/^Kol$/i.test(nazev)) return;
+      var bunka = novy('div'), hodnota = novy('div', 'wgm-s-v'), pod = novy('div', 'wgm-s-z'), cil = hodnota;
+      for (var n = st.nextSibling; n; n = n.nextSibling) {
+        if (n.nodeName === 'BR') { cil = pod; continue; }
+        cil.appendChild(n.cloneNode(true));
+      }
+      bunka.appendChild(novy('div', 'wgm-s-l', nazev));
+      bunka.appendChild(hodnota);
+      if (pod.textContent.trim()) bunka.appendChild(pod);
+      stav.appendChild(bunka);
+    });
+    if (!stav.children.length) return;
+    kam.appendChild(stav);
+    html.classList.add('wgm-ma-stav');
   }
 
   // Široká tabulka se záhlavím -> karty: každý řádek samostatný blok,
@@ -326,7 +576,7 @@
         if (j === nazev) b[j].classList.add('wgm-k-nazev');
         else {
           if (hlav[c]) b[j].setAttribute('data-wgm-l', hlav[c]);
-          if (text(b[j]).length + (hlav[c] || '').length > 28) b[j].classList.add('wgm-k-cely');
+          if (text(b[j]).length + (hlav[c] || '').length > 36) b[j].classList.add('wgm-k-cely');
         }
       }
     }
