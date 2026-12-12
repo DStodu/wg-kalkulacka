@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="cs">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Mobilní vzhled hry — WG bojová kalkulačka</title>
+<link rel="stylesheet" href="css/style.css">
+<style>
+  .zal { max-width: 680px; margin: 0 auto; padding: 16px; }
+  .zal h1 { font-size: 1.35rem; margin: 0 0 4px; }
+  .zal h2 { font-size: 1.05rem; margin: 22px 0 6px; }
+  .zal ol, .zal ul { padding-left: 1.3em; } .zal li { margin: 6px 0; }
+  .zal code { font-size: .92em; }
+  .stahni { display: inline-block; padding: 10px 18px; border-radius: 8px; background: #fc6; color: #1d2b44; font-weight: 700; text-decoration: none; }
+</style>
+</head>
+<body>
+<main class="zal">
+  <p><a href="./">← Kalkulačka</a></p>
+  <h1>Mobilní vzhled hry</h1>
+  <p class="muted">Upraví stránky <b>Webgame</b> i <b>Gold Webgame</b> pro telefon: menu se vysouvá tlačítkem ☰, nahoře je vidět kolo a odpočet,
+    záložky stránek jsou velká tlačítka, široké tabulky (výzkum, trh, generálové, zprávy…) se skládají do karet a políčka jsou dost velká na prst.
+    Nic se nemusí zvětšovat.</p>
+  <p class="muted">Skript jen mění vzhled: sám nic neklikne, neodešle ani neobnoví a na server hry nic navíc neposílá. Na počítači (širší okno) se nic nemění.</p>
+  <p><a class="stahni" href="mobil/wg-mobil.user.js">Nainstalovat skript</a> <span class="muted" id="verze"></span></p>
+
+  <h2>Android — Firefox</h2>
+  <ol>
+    <li>Nainstaluj si <b>Firefox</b> z Google Play (v Chrome pro Android doplňky nejdou).</li>
+    <li>Ve Firefoxu: <b>⋮</b> → <b>Doplňky</b> → najdi <b>Violentmonkey</b> (nebo Tampermonkey) → <b>Přidat</b>.</li>
+    <li>Otevři tuhle stránku ve Firefoxu a klepni na <b>Nainstalovat skript</b>. Violentmonkey ukáže náhled skriptu — potvrď <b>Instalovat</b>.</li>
+    <li>Přihlas se do hry. Menu otevřeš tlačítkem <b>☰</b> vlevo nahoře, skupiny (Válka, Budovy…) se rozbalí klepnutím.</li>
+  </ol>
+
+  <h2>iPhone — Safari</h2>
+  <p>Nainstaluj z App Store rozšíření <b>Userscripts</b> (zdarma), v Nastavení → Safari → Rozšíření ho zapni a povol pro webgame.cz.
+    Pak v Safari otevři tuhle stránku, klepni na <b>Nainstalovat skript</b> a v nabídce rozšíření potvrď instalaci.
+    <span class="muted">(Na iPhonu zatím nevyzkoušeno.)</span></p>
+
+  <h2>Aktualizace a vypnutí</h2>
+  <ul>
+    <li>Nové verze si Violentmonkey stáhne sám (jednou za čas, jen z tohoto webu).</li>
+    <li>Původní vzhled: v menu ☰ úplně dole <b>Klasický vzhled</b>. Zpátky tlačítkem <b>Mobilní vzhled</b> vpravo dole.</li>
+    <li>Úplně vypnout nebo smazat jde ve Violentmonkey.</li>
+  </ul>
+  <p class="hint">Když se nějaká stránka hry zobrazí špatně, pošli název stránky (a ideálně screenshot) — rozložení se ladí stránku po stránce.</p>
+
+  <h2>Spočítat boj z telefonu</h2>
+  <p>Na stránce zprávy tajné služby použij <a href="zalozka.html">záložku pro mobil</a> — otevře kalkulačku s načtenou zprávou.</p>
+</main>
+<script>
+  fetch('mobil/wg-mobil.user.js', { cache: 'no-store' }).then(function (r) { return r.text(); }).then(function (t) {
+    var m = /@version\s+(\S+)/.exec(t);
+    if (m) document.getElementById('verze').textContent = 'verze ' + m[1];
+  }).catch(function () {});
+</script>
+</body>
+</html>
