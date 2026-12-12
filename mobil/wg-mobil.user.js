@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         WG mobil
 // @namespace    https://dstodu.github.io/wg-kalkulacka/
-// @version      0.2.0
+// @version      0.3.0
 // @description  Mobilní vzhled pro Webgame a Gold Webgame: vysouvací menu, velká tlačítka, nic se nemusí zvětšovat. Jen mění zobrazení, nic sám nedělá a nic neodesílá.
 // @match        *://webgame.cz/wg/*
 // @match        *://*.webgame.cz/wg/*
@@ -50,6 +50,7 @@
   var css = [
     // přidané prvky jsou mimo mobilní vzhled skryté (na počítači se nic nemění)
     '#wgm-bar, #wgm-zastena, #wgm-nav, #wgm-dole, #wgm-stav, #wgm-mobil { display: none; }',
+    'tr.wgm-sz-tr { display: none; }',
     M + ' {',
     // ---- základ ----
     S + ' body { font-size: 15px; -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }',
@@ -150,6 +151,9 @@
     S + ' .wgm-obsah table.wgm-rozvrh, ' + S + ' .wgm-obsah table.wgm-rozvrh > tbody, ' + S + ' .wgm-obsah table.wgm-rozvrh > tbody > tr,',
     S + ' .wgm-obsah table.wgm-rozvrh > tbody > tr > td { display: block; width: auto !important; }',
     S + ' .wgm-obsah table.wgm-rozvrh > tbody > tr > td { padding: 0 0 8px; }',
+    S + ' .wgm-obsah table.wgm-rozvrh > tbody > tr > td:empty { display: none; }',
+    // pevná výška z hry (např. Pracovna: height 230px) by poskládaný obsah ořízla
+    S + ' .wgm-obsah table.wgm-rozvrh, ' + S + ' .wgm-obsah table.wgm-karty, ' + S + ' .wgm-obsah table.wgm-pod, ' + S + ' .wgm-obsah table.wgm-siroka { height: auto !important; }',
     S + ' .wgm-obsah table.wgm-pres { width: 100% !important; }',
     S + ' .wgm-obsah table.wgm-siroka { display: block; width: auto !important; overflow-x: auto; -webkit-overflow-scrolling: touch; }',
     S + ' .wgm-obsah table.wgm-siroka td, ' + S + ' .wgm-obsah table.wgm-siroka th { white-space: nowrap; }',
@@ -162,12 +166,15 @@
     S + ' .wgm-obsah table.wgm-karty tr.wgm-k-hlav > .wgm-k-titul { display: block; text-align: left; padding: 10px 4px 6px; font-size: 15px; }',
     S + ' .wgm-obsah table.wgm-karty tr.wgm-k-sekce > * { text-align: center; padding: 8px 4px; }',
     // karta: název nahoře, pod ním řádky „popisek … hodnota“ (sloupec, ať se nic nezalamuje)
-    S + ' .wgm-obsah table.wgm-karty tr.wgm-k-radek { display: flex; flex-direction: column;',
+    S + ' .wgm-obsah table.wgm-karty tr.wgm-k-radek { display: flex; flex-flow: row wrap;',
     '  margin: 0 0 8px; padding: 2px 12px; border: 1px solid #3a3a3a; border-radius: 8px; background: #1d1d1d; }',
     S + ' .wgm-obsah table.wgm-karty tr.wgm-k-radek > .wgm-k-nazev { order: -1; }',
     // buňka: popisek vlevo (float), hodnota vpravo; dlouhý obsah pod popiskem
     S + ' .wgm-obsah table.wgm-karty tr.wgm-k-radek > * { padding: 7px 0; border: 0; border-top: 1px solid #2b2b2b; background: transparent;',
-    '  text-align: right; white-space: normal; overflow: hidden; }',
+    '  text-align: right; white-space: normal; overflow: hidden; flex: 1 1 100%; box-sizing: border-box; }',
+    // akce bez popisku (Zobrazit, zaškrtávátko) vedle sebe vpravo
+    S + ' .wgm-obsah table.wgm-karty tr.wgm-k-radek > .wgm-k-akce { flex: 0 0 auto; margin-left: 16px; }',
+    S + ' .wgm-obsah table.wgm-karty tr.wgm-k-radek > .wgm-k-akce:not(.wgm-k-akce + .wgm-k-akce) { margin-left: auto; }',
     S + ' .wgm-obsah table.wgm-karty tr.wgm-k-radek > [data-wgm-l]::before { content: attr(data-wgm-l); float: left; margin-right: 12px; padding-top: 1px; text-align: left;',
     '  color: #9a9a9a; font-size: 13px; font-weight: normal; }',
     S + ' .wgm-obsah table.wgm-karty tr.wgm-k-radek > .wgm-k-cely { text-align: left; }',
@@ -185,7 +192,33 @@
     S + ' .wgm-obsah table.wgm-pod, ' + S + ' .wgm-obsah table.wgm-pod > *, ' + S + ' .wgm-obsah table.wgm-pod > * > tr,',
     S + ' .wgm-obsah table.wgm-pod > * > tr > * { display: block; width: auto !important; text-align: left; }',
     S + ' .wgm-obsah table.wgm-pod input[type=text], ' + S + ' .wgm-obsah table.wgm-pod input:not([type]) { width: 100% !important; }',
-    S + ' .wgm-obsah img { max-width: 100%; height: auto; }',
+    S + ' .wgm-obsah img { max-width: 100%; }',
+    S + ' .wgm-obsah img:not([height]) { height: auto; }',
+    // texty: malé písmo větší, dlouhé texty čitelněji, návody sbalené, řádky odkazů jako tlačítka
+    S + ' .wgm-obsah .wgm-min { font-size: 12px !important; }',
+    S + ' .wgm-obsah .wgm-cti { font-size: 15px !important; line-height: 1.45 !important; }',
+    S + ' .wgm-obsah .wgm-text, ' + S + ' .wgm-obsah .wgm-dlouhy { text-align: left !important; line-height: 1.45; }',
+    S + ' .wgm-obsah .wgm-dlouhy:not(.wgm-rozbaleny) { position: relative; max-height: 6.6em; overflow: hidden; cursor: pointer; }',
+    S + ' .wgm-obsah .wgm-dlouhy:not(.wgm-rozbaleny)::after { content: "Zobrazit celé \\25BE"; position: absolute; left: 0; right: 0; bottom: 0;',
+    '  padding: 22px 0 2px; text-align: center; font-size: 13px; font-weight: 700; color: #ff9933; background: linear-gradient(rgba(12,12,12,0), #0c0c0c 65%); }',
+    S + ' .wgm-obsah .wgm-odkazy { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; margin: 6px 0; font-size: 0 !important; line-height: 0; }',
+    S + ' .wgm-obsah .wgm-odkazy > a { font-size: 14px; line-height: 1.25; padding: 8px 12px; border: 1px solid #4a4a4a; border-radius: 16px; background: #222; text-decoration: none; }',
+    S + ' .wgm-obsah .wgm-odkazy > br { display: none; }',
+    // seznam z tabulky, kde jsou popisky i hodnoty pod sebou v jedné buňce (Pracovna, Detaily)
+    S + ' .wgm-obsah table.wgm-seznam-t { width: 100% !important; height: auto !important; }',
+    S + ' .wgm-obsah table.wgm-seznam-t > * > tr { display: none; }',
+    S + ' .wgm-obsah table.wgm-seznam-t > * > tr.wgm-sz-tr { display: table-row; }',
+    S + ' .wgm-obsah tr.wgm-sz-tr > td { padding: 0 4px 4px; text-align: left; }',
+    S + ' .wgm-obsah .wgm-sz-h { padding: 10px 6px 6px; font-weight: 700; font-size: 14px; color: #ff9933; text-align: center; }',
+    S + ' .wgm-obsah .wgm-sz-r { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; padding: 6px;',
+    '  border-bottom: 1px solid #2c2c2c; font-size: 14px; line-height: 1.3; }',
+    S + ' .wgm-obsah .wgm-sz-l { color: #bdbdbd; }',
+    S + ' .wgm-obsah .wgm-sz-v { text-align: right; }',
+    S + ' .wgm-obsah .wgm-sz-odd { height: 10px; }',
+    // tabulka „popisek | hodnota“ (zprávy tajné služby, umístění…): vzdušnější řádky
+    S + ' .wgm-obsah table.wgm-kv { width: 100% !important; border-collapse: collapse; }',
+    S + ' .wgm-obsah table.wgm-kv > * > tr > td { padding: 7px 6px; border-bottom: 1px solid #2c2c2c; font-size: 14px; line-height: 1.3; }',
+    S + ' .wgm-obsah table.wgm-kv > * > tr > td:last-child { text-align: right; }',
     // ---- formuláře: velké a bez zvětšování při psaní (iOS zvětšuje pod 16 px) ----
     S + ' input, ' + S + ' select, ' + S + ' textarea { font-size: 16px; }',
     S + ' input[type=text], ' + S + ' input[type=number], ' + S + ' input[type=password], ' + S + ' input:not([type]), ' + S + ' select {',
@@ -295,6 +328,12 @@
     body.appendChild(mobil);
 
     prepocet = function () { uprav(obsah); };
+    // sbalený dlouhý text se rozbalí (a zase sbalí) klepnutím; odkazy v něm fungují normálně
+    obsah.addEventListener('click', function (e) {
+      var d = e.target.closest && e.target.closest('.wgm-dlouhy');
+      if (!d || e.target.closest('a, button, input, select, textarea, label')) return;
+      d.classList.toggle('wgm-rozbaleny');
+    });
     prepocet();
     var t;
     window.addEventListener('resize', function () { clearTimeout(t); t = setTimeout(prepocet, 150); });
@@ -496,6 +535,23 @@
 
   // Přehled surovin: hodnoty se opíšou (zkopírují) z #uLista, originál se skryje.
   // Kolo je v horní liště, proto se jeho buňka vynechá.
+  // Kopie kusu stránky: bez id (ať se nebije s originálem) a s textem, který sleduje originál
+  // (např. odpočet kola, který hra každou sekundu přepisuje).
+  function klon(n) {
+    var k = n.cloneNode(true);
+    if (k.nodeType !== 1) return k;
+    [k].concat([].slice.call(k.querySelectorAll('[id]'))).forEach(function (e) {
+      var id = e.getAttribute('id');
+      if (!id) return;
+      e.removeAttribute('id');
+      var o = doc.getElementById(id);
+      if (o && window.MutationObserver) {
+        new MutationObserver(function () { e.textContent = o.textContent; }).observe(o, { childList: true, characterData: true, subtree: true });
+      }
+    });
+    return k;
+  }
+
   function postavStav() {
     var u = doc.getElementById('uLista'), kam = doc.getElementById('uMenu');
     if (!u || !kam) return;
@@ -509,7 +565,7 @@
       var bunka = novy('div'), hodnota = novy('div', 'wgm-s-v'), pod = novy('div', 'wgm-s-z'), cil = hodnota;
       for (var n = st.nextSibling; n; n = n.nextSibling) {
         if (n.nodeName === 'BR') { cil = pod; continue; }
-        cil.appendChild(n.cloneNode(true));
+        cil.appendChild(klon(n));
       }
       bunka.appendChild(novy('div', 'wgm-s-l', nazev));
       bunka.appendChild(hodnota);
@@ -523,7 +579,7 @@
 
   // Široká tabulka se záhlavím -> karty: každý řádek samostatný blok,
   // buňky s popiskem ze záhlaví (data-wgm-l). Vrací false, když se nehodí.
-  var KARTY_TRIDY = ['wgm-k-hlav', 'wgm-k-titul', 'wgm-k-sekce', 'wgm-k-radek', 'wgm-k-nazev', 'wgm-k-cely'];
+  var KARTY_TRIDY = ['wgm-k-hlav', 'wgm-k-titul', 'wgm-k-sekce', 'wgm-k-radek', 'wgm-k-nazev', 'wgm-k-cely', 'wgm-k-akce'];
   function uklidKarty(t) {
     KARTY_TRIDY.forEach(function (c) {
       t.querySelectorAll('.' + c).forEach(function (el) { el.classList.remove(c); });
@@ -576,6 +632,7 @@
         if (j === nazev) b[j].classList.add('wgm-k-nazev');
         else {
           if (hlav[c]) b[j].setAttribute('data-wgm-l', hlav[c]);
+          else if (text(b[j]).length <= 14 && b[j].querySelector('a, input, button')) b[j].classList.add('wgm-k-akce');
           if (text(b[j]).length + (hlav[c] || '').length > 36) b[j].classList.add('wgm-k-cely');
         }
       }
@@ -607,6 +664,113 @@
     for (var i = 0; i < t.rows.length; i++) for (var j = 0; j < t.rows[i].cells.length; j++) t.rows[i].cells[j].style.removeProperty('order');
     t.style.removeProperty('--wgm-k');
   }
+  // Tabulka, kde jsou popisky v jedné buňce pod sebou (oddělené <br>) a hodnoty v sousední:
+  // na úzkém displeji se popisky zalomí a přestanou sedět s hodnotami. Doplní se kopie jako
+  // seznam „popisek … hodnota“ (nový řádek tabulky), původní řádky se jen skryjí.
+  function radkyBunky(td) {
+    var r = [[]];
+    for (var n = td.firstChild; n; n = n.nextSibling) {
+      if (n.nodeName === 'BR') r.push([]); else r[r.length - 1].push(n);
+    }
+    return r.filter(function (x) { return x.some(function (n) { return n.nodeType === 1 || n.textContent.trim(); }); });
+  }
+  function seznam(t) {
+    if (t.querySelector('tr.wgm-sz-tr')) return true;   // už postavený (přepočet po změně šířky)
+    if (t.querySelector('table, input, select, textarea')) return false;
+    var kusy = [], sloupcu = 1, nadpisy = null;
+    for (var i = 0; i < t.rows.length; i++) {
+      var c = t.rows[i].cells;
+      sloupcu = Math.max(sloupcu, c.length);
+      if ([].every.call(c, function (x) { return x.tagName === 'TH'; })) {
+        // jeden nadpis přes celou tabulku, nebo nadpisy skupin po dvou sloupcích (Detaily)
+        if (c.length === 1) kusy.push({ nadpis: text(c[0]) });
+        else nadpisy = [].every.call(c, function (x) { return x.colSpan === 2; }) ? [].map.call(c, text) : null;
+        continue;
+      }
+      if (c.length % 2) return false;
+      for (var j = 0; j < c.length; j += 2) {
+        var l = radkyBunky(c[j]), v = radkyBunky(c[j + 1]);
+        if (l.length < 3 || l.length !== v.length) return false;
+        if (nadpisy && nadpisy.length === c.length / 2) kusy.push({ nadpis: nadpisy[j / 2] });
+        kusy.push({ l: l, v: v });
+      }
+      nadpisy = null;
+    }
+    if (!kusy.some(function (k) { return k.l; })) return false;
+    var tr = novy('tr', 'wgm-sz-tr'), td = novy('td'), box = novy('div', 'wgm-seznam');
+    td.colSpan = sloupcu;
+    kusy.forEach(function (k) {
+      if (k.nadpis != null) { if (k.nadpis) box.appendChild(novy('div', 'wgm-sz-h', k.nadpis)); return; }
+      k.l.forEach(function (radek, i) {
+        var r = novy('div', 'wgm-sz-r'), a = novy('div', 'wgm-sz-l'), b = novy('div', 'wgm-sz-v');
+        radek.forEach(function (n) { a.appendChild(klon(n)); });
+        k.v[i].forEach(function (n) { b.appendChild(klon(n)); });
+        r.appendChild(a);
+        r.appendChild(b);
+        box.appendChild(r);
+      });
+      box.appendChild(novy('div', 'wgm-sz-odd'));
+    });
+    td.appendChild(box);
+    tr.appendChild(td);
+    (t.tBodies[0] || t).appendChild(tr);
+    return true;
+  }
+
+  // tabulka „popisek | hodnota“: aspoň 3 řádky se dvěma buňkami, jinak jen nadpisy, žádná políčka
+  function kv(t) {
+    if (t.querySelector('input, select, textarea')) return false;
+    var dvou = 0;
+    for (var i = 0; i < t.rows.length; i++) {
+      var c = t.rows[i].cells;
+      if (c.length === 2 && c[0].tagName === 'TD' && c[1].tagName === 'TD') dvou++;
+      else if (c.length > 1 && c[0].tagName === 'TD') return false;
+    }
+    return dvou >= 3 && dvou >= t.rows.length * 0.6;
+  }
+
+  // Texty: malé písmo zvětšit, dlouhé texty na střed zarovnat vlevo a návody (odstavce) sbalit,
+  // řádky odkazů oddělené „|“ ukázat jako tlačítka. Jen třídy, nic se nepřesouvá.
+  var TEXT_TRIDY = ['wgm-min', 'wgm-cti', 'wgm-text', 'wgm-dlouhy', 'wgm-rozbaleny', 'wgm-odkazy'];
+  function uklidTexty(obsah) {
+    TEXT_TRIDY.forEach(function (c) {
+      obsah.querySelectorAll('.' + c).forEach(function (el) { el.classList.remove(c); });
+    });
+  }
+  function texty(obsah) {
+    var tw = doc.createTreeWalker(obsah, 4), n, videne = new Set();   // 4 = jen textové uzly
+    while ((n = tw.nextNode())) {
+      var e = n.parentElement;
+      if (!e || n.textContent.trim().length < 2 || videne.has(e)) continue;
+      videne.add(e);
+      var cs = getComputedStyle(e), fs = parseFloat(cs.fontSize);
+      if (fs < 12) e.classList.add('wgm-min');
+      else if (fs < 14 && ((/^(block|list-item)$/.test(cs.display) && (e.innerText || '').length > 30) ||
+          (cs.display === 'table-cell' && (e.innerText || '').length > 80))) e.classList.add('wgm-cti');
+    }
+    obsah.querySelectorAll('p, div, center, td, font, span, b').forEach(function (e) {
+      var t = e.innerText || '';
+      if (t.length < 120 || e.querySelector('table, input, select, textarea') || e.closest('.wgm-karty, [class*="forum"]')) return;
+      var cs = getComputedStyle(e);
+      if (cs.textAlign !== 'center') return;
+      // jen nejmenší blok, který text obsahuje (ne celý obal stránky)
+      for (var c = e.firstElementChild; c; c = c.nextElementSibling) if ((c.innerText || '').length > t.length * 0.7) return;
+      e.classList.add(t.length > 250 && e.tagName === 'P' && cs.display === 'block' ? 'wgm-dlouhy' : 'wgm-text');
+    });
+    obsah.querySelectorAll('p, div, center, span, b, font, strong').forEach(function (e) {
+      var a = 0, odd = 0;
+      for (var n = e.firstChild; n; n = n.nextSibling) {
+        if (n.nodeType === 1) { if (n.tagName === 'A') a++; else if (n.tagName !== 'BR') return; }
+        else if (n.nodeType === 3) {
+          var x = n.textContent.trim();
+          if (!x) continue;
+          if (/^[|·•]+$/.test(x)) odd++; else return;
+        }
+      }
+      if (a >= 2 && odd >= 1) e.classList.add('wgm-odkazy');
+    });
+  }
+
   // formulář v tabulce (popisek | políčko), který se nevejde -> buňky pod sebe
   function formular(t) {
     if (!t.querySelector('input, select, textarea')) return false;
@@ -621,9 +785,10 @@
     var tabulky = obsah.querySelectorAll('table');
     tabulky.forEach(function (t) {
       uklidSloupce(t);
-      t.classList.remove('wgm-rozvrh', 'wgm-siroka', 'wgm-pres', 'wgm-zalom', 'wgm-karty', 'wgm-pod', 'wgm-tesna', 'wgm-sloupce');
+      t.classList.remove('wgm-rozvrh', 'wgm-siroka', 'wgm-pres', 'wgm-zalom', 'wgm-karty', 'wgm-pod', 'wgm-tesna', 'wgm-sloupce', 'wgm-seznam-t', 'wgm-kv');
       uklidKarty(t);
     });
+    uklidTexty(obsah);
     if (!html.classList.contains('wgm') || !matchMedia('(max-width: ' + SIRKA + 'px)').matches) return;
     var sirka = obsah.clientWidth;
     tabulky.forEach(function (t) {
@@ -643,6 +808,8 @@
     });
     tabulky.forEach(function (t) {
       if (t.classList.contains('wgm-rozvrh') || t.querySelector('table')) return;
+      if (seznam(t)) { t.classList.add('wgm-seznam-t'); return; }
+      if (kv(t)) { t.classList.add('wgm-kv'); return; }
       if (t.scrollWidth <= t.parentElement.clientWidth + 2) return;
       // jeden řádek tlačítek/odkazů (např. 1–10 kol kolonizace) zalomit, jinak posouvat
       if (t.rows.length === 1 && t.rows[0].cells.length >= 5) t.classList.add('wgm-zalom');
@@ -653,6 +820,7 @@
         if (t.scrollWidth > t.parentElement.clientWidth + 2) { t.classList.remove('wgm-tesna'); t.classList.add('wgm-pod'); }
       } else t.classList.add('wgm-siroka');
     });
+    texty(obsah);
   }
 
   if (doc.readyState === 'loading') doc.addEventListener('DOMContentLoaded', priprav);
