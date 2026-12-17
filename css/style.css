@@ -187,9 +187,17 @@ svg text { fill: var(--muted); font-size: 11px; }
 
 /* ---------- telefon ---------- */
 #mbar { display: none; }
+.v-tel { display: none; }
+.v-aplikaci .v-tel { display: inline; }
+.v-aplikaci .v-pc { display: none; }
+/* v aplikaci je nad kalkulačkou nativní lišta s názvem; nadpis a odkazy na web se skryjí, přepínač GWG/PUB zůstane */
+.v-aplikaci .top h1, .v-aplikaci .foot-odkazy { display: none; }
+@media (min-width: 701px) { details.nactene > summary { display: none; } }
+.gen-pop span { font-size: 12px; color: var(--muted); }
 @media (max-width: 700px) {
   body { font-size: 15px; }
   .top { position: static; padding: 8px 10px; gap: 8px; }
+  .v-aplikaci .top { padding: 6px 8px; }
   h1 { font-size: 15px; flex: 1 1 100%; }
   .tabs { margin-left: auto; }
   .tabs button, .seg button { padding: 7px 12px; }
@@ -200,6 +208,7 @@ svg text { fill: var(--muted); font-size: 11px; }
   /* iOS zvětšuje stránku při psaní do pole s písmem < 16 px */
   input[type="number"], input[type="text"], select, textarea, .drop textarea { font-size: 16px; }
   .drop textarea { min-height: 90px; }
+  .v-aplikaci .drop textarea { min-height: 120px; }
   .grid2 { grid-template-columns: minmax(0, 1fr) 128px; gap: 6px 8px; }
   .grid2 input[type="text"], .grid2 input[type="number"] { width: 100%; }
   .field > label { flex-wrap: wrap; gap: 2px 6px; line-height: 1.25; }
@@ -209,16 +218,24 @@ svg text { fill: var(--muted); font-size: 11px; }
 
   /* větší cíle pro prst */
   .btn { padding: 9px 12px; }
-  .btn.small { padding: 7px 10px; font-size: 13px; min-width: 40px; justify-content: center; }
+  .btn.small { padding: 7px 10px; font-size: 13px; min-width: 44px; min-height: 44px; justify-content: center; }
+  .pripr .quick { gap: 8px; }
+  .subtabs button span { font-size: 12.5px; white-space: normal; }
+  .subtabs.small button b { font-size: 14px; }
+  .tag { font-size: 12px; padding: 2px 7px; }
+  .toast .toast-x { width: 44px; height: 44px; top: 0; right: 0; }
+  .grid2 select { max-width: 100%; }
   .check { padding: 7px 0; }
   .check input { width: 18px; height: 18px; }
   .subtabs button { padding: 8px 6px 10px; }
   .gen-row { grid-template-columns: 1fr 1fr 70px; }
+  .gen select, .gen input, input[type="text"], input[type="number"], select { min-height: 44px; }
+  details.nactene > summary { color: var(--green); font-size: 14px; padding: 10px 0; }
 
   .tiles { grid-template-columns: auto minmax(0, 1fr) minmax(0, 1fr); gap: 6px; }
   .tile { padding: 8px; min-width: 0; }
   .tile .big { font-size: 19px; }
-  .tile .rng, .tile .pct { font-size: 11px; }
+  .tile .rng, .tile .pct { font-size: 12.5px; }
   .tiles .rowhdr { font-size: 13px; padding-right: 0; }
 
   table.br { font-size: 13px; }
@@ -232,9 +249,11 @@ svg text { fill: var(--muted); font-size: 11px; }
   #mbar.skryt { transform: translateY(110%); }
   #mbar:empty { display: none; }
   .mb-r { flex: 1; display: flex; flex-direction: column; min-width: 0; }
-  .mb-r b { font-size: 11px; color: var(--muted); font-weight: 600; text-transform: uppercase; letter-spacing: .05em; }
+  .mb-r b { font-size: 12.5px; color: var(--muted); font-weight: 600; text-transform: uppercase; letter-spacing: .05em; }
   .mb-r > .num { font-size: 18px; font-weight: 700; line-height: 1.2; }
-  .mb-t { font-size: 12px; color: var(--muted); }
+  .mb-t { font-size: 12.5px; color: var(--muted); }
+  #mbar.prazdny { justify-content: center; }
+  .mb-vloz { flex: none; font-size: 14px; color: var(--muted); text-align: center; padding: 6px 0; }
   .mb-go { font-size: 20px; color: var(--accent); }
   .toast { left: 8px; right: 8px; width: auto; bottom: calc(76px + env(safe-area-inset-bottom)); }
   /* Kalibrace: pole s pevnou šířkou a široká tabulka vzorků */

@@ -4,6 +4,8 @@
   const D = window.WGData, M = window.WGModel, P = window.WGParser;
   const KEY = 'wg-kalk-v1';
   const $ = (s, el = document) => el.querySelector(s);
+  const vAplikaci = document.documentElement.classList.contains('v-aplikaci');
+  const kompakt = () => window.matchMedia('(max-width: 700px)').matches;
 
   /* ---------- stav ---------- */
   function vychozi() {
@@ -98,12 +100,17 @@
     document.querySelectorAll('[data-k^="zeme.budovy."], [data-k="zeme.rozloha"], [data-k="zeme.vojenske_zakladny"]').forEach(i => i.classList.toggle('bad', bad));
   }
 
+  let zemeOtevrena = false;   // hráč formulář načtené země ručně rozbalil
   function renderZeme() {
     const z = S.zeme, h = z.hlavicka || {};
     const zrizeni = Object.entries(D.ZRIZENI).filter(([, v]) => v[S.varianta]);
     const kontrola = kontrolaZeme();
     const bad = kontrola.ok === false;
+    // po načtení se sedícím součtem je formulář na telefonu sbalený, ať je výsledek hned vidět
+    const nactenych = Object.keys(S.zdroj).filter(k => k.startsWith('zeme.') && S.zdroj[k] === 'infiltrace').length;
+    const sbalit = kompakt() && !zemeOtevrena && !bad && kontrola.ok === true && nactenych > 0;
     $('#form-zeme').innerHTML = `
+      <details class="nactene" id="nactene" ${sbalit ? '' : 'open'}><summary ${nactenych ? '' : 'hidden'}>Země a jednotky ✓ — zobrazit a upravit</summary>
       <div class="cols2">
       <fieldset><legend>Země</legend><div class="grid2">
         <div class="field"><label for="f-zr">Zřízení <span data-tag="zeme.zrizeni">${tag(S.zdroj['zeme.zrizeni'])}</span></label>
@@ -120,6 +127,7 @@
           <input id="f-agent" type="text" inputmode="decimal" data-k="agentKoef" value="${esc(S.agentKoef ?? 1)}" autocomplete="off"></div>
       </div></fieldset>
       </div>
+      </details>
       <details ${bad ? 'open' : ''}><summary>Budovy — kontrolní součet <span id="kontrola-sum">${kontrolaText(kontrola)}</span></summary>
         <div class="grid2">${D.BUILDINGS.map(b => fieldNum('zeme.budovy.' + b.key, b.name, { cls: bad ? 'bad' : '' })).join('')}</div>
         <p class="hint">Součet všech budov včetně nezastavěného území musí dát rozlohu. Když nesedí, je někde špatně přečtené číslo.</p>
@@ -131,10 +139,11 @@
     const dost = M.dostupnePokroky(S.varianta, S.zeme.zrizeni);
     const koefTxt = S.varianta === 'gwg' ? 'počet členů (od 2 zemí)' : 'floor(členů / 2)';
     const genOpts = (sel) => `<option value="">—</option>` + Object.entries(D.GENERALOVE)
-      .map(([k, g]) => `<option value="${k}" ${k === sel ? 'selected' : ''}>${g.name} [${g.typ}]</option>`).join('');
+      .map(([k, g]) => `<option value="${k}" ${k === sel ? 'selected' : ''}>${g.name} (${{ U: 'útok', O: 'obrana', UO: 'útok i obrana' }[g.typ]})</option>`).join('');
     const genBox = (key, title) => {
       const g = S[key];
-      return `<div class="gen"><h4>${title}</h4><div class="gen-row">
+      return `<div class="gen"><h4>${title}</h4>
+        <div class="gen-row gen-pop" aria-hidden="true"><span>Schopnost 1</span><span>Schopnost 2</span><span>Úroveň</span></div><div class="gen-row">
         <select data-k="${key}.s1" aria-label="${title} — schopnost 1">${genOpts(g.s1)}</select>
         <select data-k="${key}.s2" aria-label="${title} — schopnost 2">${genOpts(g.s2)}</select>
         <input type="number" min="0" max="${D.VARIANTY[S.varianta].maxUrovenGenerala}" class="narrow" data-k="${key}.uroven" value="${esc(g.uroven)}" aria-label="${title} — úroveň" title="úroveň">
@@ -260,7 +269,7 @@
     const r = M.vypocet(inp);
     posledni = { inp, r };
     renderVysledek(inp, r);
-    renderMbar(r);
+    renderMbar(inp, r);
     souhrny(inp, r);
     const zt = $('#zk-tag'); if (zt) zt.innerHTML = tag(inp.zkusenosti.src);
     const so = $('#sz-odhad');
@@ -272,12 +281,19 @@
   }
 
   /* spodní lišta na telefonu: útok a obrana (normální / taktický) */
-  function renderMbar(r) {
+  let mbarSipka = '↓';   // ↓ výsledek je níž, ↑ je výš (hráč je pod ním)
+  function renderMbar(inp, r) {
     const el = document.getElementById('mbar');
     if (!el) return;
     const v = r.vysledek;
-    const radek = (nazev, n, t) => `<span class="mb-r"><b>${nazev}</b><span class="num">${fmt(n.mid)}</span><span class="mb-t">takt. <span class="num">${fmt(t.mid)}</span></span></span>`;
-    el.innerHTML = radek('Útok', v.utok_normalni, v.utok_takticky) + radek('Obrana', v.obrana_normalni, v.obrana_takticka) + '<span class="mb-go" aria-hidden="true">↓</span>';
+    // bez načtené země by lišta ukazovala nuly, které vypadají jako výsledek
+    el.classList.toggle('prazdny', !inp.rozloha && r.base.utok === 0);
+    if (el.classList.contains('prazdny')) { el.innerHTML = '<span class="mb-r mb-vloz">Vlož infiltraci ↑</span>'; return; }
+    // když je taktický výsledek stejný jako normální, ukáže se místo něj rozsah
+    const druhy = (n, t) => Math.abs(t.mid - n.mid) < 0.5 && Math.abs(n.max - n.min) >= 0.5
+      ? `<span class="num">${fmtM(n.min)}–${fmtM(n.max)}</span>` : `takt. <span class="num">${fmt(t.mid)}</span>`;
+    const radek = (nazev, n, t) => `<span class="mb-r"><b>${nazev}</b><span class="num">${fmt(n.mid)}</span><span class="mb-t">${druhy(n, t)}</span></span>`;
+    el.innerHTML = radek('Útok', v.utok_normalni, v.utok_takticky) + radek('Obrana', v.obrana_normalni, v.obrana_takticka) + `<span class="mb-go" aria-hidden="true">${mbarSipka}</span>`;
   }
 
   function tile(label, sc, bonus) {
@@ -406,8 +422,10 @@ obrana taktická = ${fmt(v.obrana_normalni.mid)} × ${cs(r.takt.obrana.mult, 3)}
     S.text = $('#paste').value;
     if (!S.text.trim()) { stav('#parse-status', ''); return; }
     const res = P.parseText(S.text);
-    if (res.nalezeno) aplikuj(res);
+    if (res.nalezeno) { zemeOtevrena = false; aplikuj(res); }
     stav('#parse-status', zpravaParse(res));
+    // telefon: po načtení zprávy se sedícím součtem rovnou na výsledek (reakce na klepnutí, ne automatika)
+    if (res.nalezeno && res.kontrola.ok === true && kompakt()) $('#cil').scrollIntoView({ block: 'start' });
   }
 
   /* Průběh OCR je vidět ve stavovém řádku i v plovoucím panelu vpravo dole (status může být
@@ -525,6 +543,7 @@ obrana taktická = ${fmt(v.obrana_normalni.mid)} × ${cs(r.takt.obrana.mult, 3)}
     document.querySelectorAll('.tabs button').forEach(b => b.setAttribute('aria-selected', String(b.dataset.tab === S.tab)));
     $('#kalk').hidden = S.tab !== 'kalk';
     $('#kalib').hidden = S.tab !== 'kalib';
+    const mb = document.getElementById('mbar'); if (mb) mb.hidden = S.tab !== 'kalk';
     // zřízení, které ve variantě není (Utopie v GWG)
     if (!D.ZRIZENI[S.zeme.zrizeni] || !D.ZRIZENI[S.zeme.zrizeni][S.varianta]) S.zeme.zrizeni = 'demokracie';
     renderZeme();
@@ -584,7 +603,11 @@ obrana taktická = ${fmt(v.obrana_normalni.mid)} × ${cs(r.takt.obrana.mult, 3)}
     $('#paste').value = S.text || '';
     document.addEventListener('input', onInput);
     // rozbalení podrobného rozpisu přežije přepočet (rozpis se překresluje při každé změně)
-    document.addEventListener('toggle', e => { if (e.target.id === 'rozpis-detail') { S.rozpisOtevreny = e.target.open; save(); } }, true);
+    document.addEventListener('toggle', e => {
+      if (e.target.id === 'rozpis-detail') { S.rozpisOtevreny = e.target.open; save(); }
+      if (e.target.id === 'nactene') zemeOtevrena = e.target.open;
+    }, true);
+    if (vAplikaci) $('#paste').placeholder = 'Ve hře otevři zprávu tajné služby, podrž prst na textu → Vybrat vše → Kopírovat.\nSem pak podrž prst → Vložit.';
     document.addEventListener('change', e => { if (e.target.dataset.k || e.target.dataset.pokrok) onInput(e); });
     document.addEventListener('click', e => {
       const v = e.target.closest('#varianta button');
@@ -633,13 +656,17 @@ obrana taktická = ${fmt(v.obrana_normalni.mid)} × ${cs(r.takt.obrana.mult, 3)}
     // klepnutí: plynulý posun na výsledek bez „#cil“ v adrese
     if (mbar) mbar.addEventListener('click', e => {
       e.preventDefault();
-      const cil = $('#cil'), y0 = scrollY;
+      const cil = mbar.classList.contains('prazdny') ? $('#paste') : $('#cil'), y0 = scrollY;
       cil.scrollIntoView({ behavior: 'smooth', block: 'start' });
       // některé prohlížeče plynulý posun neudělají — pak skočit rovnou
       setTimeout(() => { if (scrollY === y0) cil.scrollIntoView({ block: 'start' }); }, 500);
     });
     if (mbar && 'IntersectionObserver' in window) {
-      new IntersectionObserver(([e]) => mbar.classList.toggle('skryt', e.isIntersecting)).observe($('#vysledek'));
+      new IntersectionObserver(([e]) => {
+        mbar.classList.toggle('skryt', e.isIntersecting);
+        mbarSipka = e.boundingClientRect.top < 0 ? '↑' : '↓';
+        const s = mbar.querySelector('.mb-go'); if (s) s.textContent = mbarSipka;
+      }).observe($('#vysledek'));
     }
     if (S.text) { const res = P.parseText(S.text); if (res.nalezeno) stav('#parse-status', zpravaParse(res)); }
   }

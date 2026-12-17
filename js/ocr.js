@@ -579,7 +579,7 @@
   }
 
   function selhani(duvod) {
-    return { pole: {}, zrizeni: null, hlavicka: {}, kontrola: { ok: null }, bonusy: {}, varovani: [duvod + ' Screenshot nejde spolehlivě přečíst — vlož infiltraci jako text (označit v hře, Ctrl+C, Ctrl+V).'], nalezeno: 0, ocr: true, selhalo: true };
+    return { pole: {}, zrizeni: null, hlavicka: {}, kontrola: { ok: null }, bonusy: {}, varovani: [duvod + ' Screenshot nejde spolehlivě přečíst — vlož infiltraci jako text (' + (typeof document !== 'undefined' && document.documentElement.classList.contains('v-aplikaci') ? 've hře Vybrat vše → Kopírovat, sem Vložit' : 'označit v hře, Ctrl+C, Ctrl+V') + ').'], nalezeno: 0, ocr: true, selhalo: true };
   }
 
   root.WGOcr = { prectiScreenshot, preprocess, radky, parujSlova };

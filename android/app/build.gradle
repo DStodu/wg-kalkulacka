@@ -1,0 +1,83 @@
+plugins {
+    id 'com.android.application'
+}
+
+// Podpis vydání: klíč a hesla jsou v android/podpis/ (mimo git). Bez nich se podepíše ladicím klíčem.
+def podpisSoubor = rootProject.file('podpis/podpis.properties')
+def podpis = new Properties()
+if (podpisSoubor.exists()) podpisSoubor.withInputStream { podpis.load(it) }
+
+android {
+    namespace 'io.github.dstodu.wgkalkulacka'
+    compileSdk 35
+
+    defaultConfig {
+        applicationId 'io.github.dstodu.wgkalkulacka'
+        minSdk 26
+        targetSdk 35
+        versionCode 1
+        versionName '0.1.0'
+    }
+
+    signingConfigs {
+        if (podpis['storeFile']) {
+            vydani {
+                storeFile rootProject.file(podpis['storeFile'])
+                storePassword podpis['storePassword']
+                keyAlias podpis['keyAlias']
+                keyPassword podpis['keyPassword']
+            }
+        }
+    }
+
+    buildTypes {
+        // ladicí sestavení vedle vydaného: vlastní ID (jiné přihlášení), WebView jde ladit přes DevTools
+        debug {
+            applicationIdSuffix '.ladeni'
+            versionNameSuffix '-ladeni'
+        }
+        release {
+            minifyEnabled false
+            signingConfig podpis['storeFile'] ? signingConfigs.vydani : signingConfigs.debug
+        }
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+
+    buildFeatures { buildConfig true }
+
+    sourceSets {
+        main { assets.srcDirs += ["$buildDir/wg-assets"] }
+    }
+}
+
+dependencies {
+    implementation 'androidx.webkit:webkit:1.12.1'
+}
+
+// Kalkulačka, mobilní vzhled a panel „Spočítat“ se berou z webu kalkulačky (kořen repozitáře),
+// ať v aplikaci nevzniká druhá kopie kódu, která by se rozcházela.
+def web = rootProject.file('..')
+tasks.register('kopirujWeb', Sync) {
+    into "$buildDir/wg-assets"
+    from(web) {
+        include 'index.html', 'css/**', 'js/**', 'vendor/**'
+        into 'kalk'
+    }
+    from(new File(web, 'mobil')) {
+        include 'wg-mobil.user.js'
+        into 'hra'
+    }
+    from(new File(web, 'js')) {
+        include 'data.js', 'model.js', 'parser.js'
+        into 'hra'
+    }
+    from(new File(web, 'extension')) {
+        include 'core.js', 'content.js'
+        into 'hra'
+    }
+}
+preBuild.dependsOn 'kopirujWeb'

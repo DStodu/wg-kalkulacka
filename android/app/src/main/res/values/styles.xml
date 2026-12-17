@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="pozadi">#1b1b1b</color>
+    <color name="ikona_pozadi">#1d2b44</color>
+    <style name="Tema" parent="android:Theme.Material.NoActionBar">
+        <item name="android:windowBackground">@color/pozadi</item>
+        <item name="android:statusBarColor">@color/pozadi</item>
+        <item name="android:navigationBarColor">@color/pozadi</item>
+        <item name="android:colorAccent">#ff9933</item>
+    </style>
+</resources>

@@ -142,7 +142,9 @@
     const konec = () => { if (tah && tah.pos) uloz(K_POZICE, tah.pos); tah = null; };
     hd.addEventListener('pointerup', konec);
     hd.addEventListener('pointercancel', konec);
-    hd.addEventListener('dblclick', e => { if (!e.target.closest('button')) sbal(!okno.classList.contains('min')); });
+    hd.addEventListener('dblclick', e => { if (!e.target.closest('button') && innerWidth > 600) sbal(!okno.classList.contains('min')); });
+    // telefon: sbalený pruh se rozbalí jedním klepnutím na lištu (dvojklik tam nejde dobře trefit)
+    hd.addEventListener('click', e => { if (innerWidth <= 600 && !e.target.closest('button') && okno.classList.contains('min')) sbal(false); });
     // po zmenšení okna prohlížeče panel nesmí zůstat mimo obrazovku
     addEventListener('resize', () => { if (okno.style.left) { const r = okno.getBoundingClientRect(); umisti(r.left, r.top); } });
   }
@@ -251,11 +253,11 @@
       ${upoz.join('')}
       <fieldset><legend>Připravenost</legend><div class="row">
         ${X.PRIPRAVENOST.map(p => `<button class="q ${+nast.pripravenost === p ? 'on' : ''}" data-pr="${p}">${p}</button>`).join('')}
-        <input type="number" min="40" max="100" data-k="pripravenost" value="${esc(nast.pripravenost)}" aria-label="Připravenost %"> %</div></fieldset>
+        <span style="white-space:nowrap;display:inline-flex;align-items:center;gap:4px"><input type="number" min="40" max="100" data-k="pripravenost" value="${esc(nast.pripravenost)}" aria-label="Připravenost %"> %</span></div></fieldset>
       <fieldset><legend>Spokojenost</legend><div class="row">
         ${spokZprava != null ? `<button class="q ${spok == null ? 'on' : ''}" data-sp="" title="hodnota ze zprávy">zpráva ${cs(spokZprava, 2)}</button>` : ''}
         ${SPOK_RYCHLE.map(n => `<button class="q ${spok === n ? 'on' : ''}" data-sp="${n}">${n}</button>`).join('')}
-        <input type="text" inputmode="decimal" class="num" data-k="spok" value="${esc(nast.spok ?? '')}" placeholder="${spokZprava != null ? esc(cs(spokZprava, 0)) : '?'}" aria-label="Spokojenost %"> %</div></fieldset>
+        <span style="white-space:nowrap;display:inline-flex;align-items:center;gap:4px"><input type="text" inputmode="decimal" class="num" data-k="spok" value="${esc(nast.spok ?? '')}" placeholder="${spokZprava != null ? esc(cs(spokZprava, 0)) : '?'}" aria-label="Spokojenost %"> %</span></div></fieldset>
       <fieldset><legend>Generálové cíle</legend>${genRadek('gen_utok', 'Útočný')}${genRadek('gen_obrana', 'Obranný')}</fieldset>
       <fieldset><legend>Pokroky${pocetZap ? ` (${pocetZap})` : ''}</legend><div class="pk">
         ${pokroky.map(p => `<button class="q ${zapnute.has(p.key) ? 'on' : ''}" data-pk="${p.key}" title="${esc(p.name + ' — ' + popisPokroku(p))}" aria-pressed="${zapnute.has(p.key)}">${esc(p.name)}</button>`).join('')}

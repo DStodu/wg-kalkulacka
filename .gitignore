@@ -3,3 +3,11 @@ testdata/
 tests/
 tools/
 .claude/
+# Android: sestavení a podpisový klíč (klíč nikdy do gitu)
+android/.gradle/
+android/build/
+android/app/build/
+android/local.properties
+android/podpis/
+android/.idea/
+*.iml

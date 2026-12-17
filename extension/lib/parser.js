@@ -146,7 +146,12 @@
 
   /** Hlavní parser: vrátí {pole: {klíč: hodnota}, hlavicka, zrizeni, varovani, nalezeno}. */
   function parseText(raw) {
-    const text = stripLinks(String(raw || ''));
+    let text = stripLinks(String(raw || ''));
+    // zpráva zkopírovaná z mobilního vzhledu může začínat cizím textem stránky (suroviny hráče, menu):
+    // čte se až od hlavičky zprávy („Země“ a „Prestiž“ pod sebou), ať se nevezme Rozloha hráče
+    // (sloupcový tvar: Země, Prestiž pod sebou; řádkový tvar z mobilního seznamu: Země, jméno cíle, Prestiž, hodnota)
+    const zacatek = text.search(/^[ \t]*Země[ \t]*\r?\n(?:[^\r\n]*\r?\n)?[ \t]*Prestiž[ \t]*(?:\r?\n|\t|$)/m);
+    if (zacatek > 0) text = text.slice(zacatek);
     const tokens = text.split(/\r?\n|\t/).map(t => t.trim());
     const pole = {};
     const varovani = [];

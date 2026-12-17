@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="cs">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Aplikace pro Android — WG bojová kalkulačka</title>
+<link rel="stylesheet" href="css/style.css">
+<style>
+  .zal { max-width: 680px; margin: 0 auto; padding: 16px; }
+  .zal h1 { font-size: 1.35rem; margin: 0 0 4px; }
+  .zal h2 { font-size: 1.05rem; margin: 22px 0 6px; }
+  .zal ol, .zal ul { padding-left: 1.3em; } .zal li { margin: 6px 0; }
+  .stahni { display: inline-block; padding: 10px 18px; border-radius: 8px; background: #fc6; color: #1d2b44; font-weight: 700; text-decoration: none; }
+</style>
+</head>
+<body>
+<main class="zal">
+  <p><a href="./">← Kalkulačka</a></p>
+  <h1>Aplikace pro Android</h1>
+  <p class="muted">Hra <b>Webgame</b> nebo <b>Gold Webgame</b> v mobilním vzhledu a k tomu bojová kalkulačka:
+    na zprávě tajné služby tlačítko <b>Spočítat</b>, celá kalkulačka jedním klepnutím ze spodní lišty, čtení screenshotů
+    přímo v telefonu. Kalkulačka funguje i bez připojení.</p>
+  <p><a class="stahni" href="aplikace/wg-kalkulacka.apk" download>Stáhnout aplikaci (APK)</a>
+    <span class="muted" id="verze"></span></p>
+
+  <h2>Instalace</h2>
+  <ol>
+    <li>Na telefonu klepni na <b>Stáhnout aplikaci</b>. Prohlížeč se může zeptat, jestli soubor opravdu stáhnout — potvrď.</li>
+    <li>Otevři stažený soubor <b>wg-kalkulacka.apk</b> (v oznámení nebo ve Stažených souborech).</li>
+    <li>Android napoprvé řekne, že instalace z tohoto zdroje není povolená: klepni na <b>Nastavení</b>,
+      zapni <b>Povolit z tohoto zdroje</b>, vrať se zpět a dej <b>Instalovat</b>.</li>
+    <li>Spusť <b>WG kalkulačka</b>, vyber server a přihlas se — přímo na stránce hry, jako v prohlížeči.</li>
+  </ol>
+  <p class="hint">Aplikace není v Obchodě Play, proto ji Play Protect může označit jako neznámou. Je to stejné jako u jiných aplikací instalovaných mimo obchod.</p>
+
+  <h2>Ovládání</h2>
+  <ul>
+    <li><b>☰ Menu</b> a <b>spodní lišta</b> jsou stejné jako v <a href="mobil.html">mobilním vzhledu</a>; v liště je navíc <b>Kalkulačka</b>.</li>
+    <li>Na zprávě tajné služby klepni na <b>Spočítat</b> — výsledek vyjede zespodu. <b>Otevřít celou kalkulačku</b> ho přenese do kalkulačky.</li>
+    <li>Nastavení aplikace (server, velikost písma, klasický vzhled) je v menu úplně dole a v kalkulačce pod ⚙.</li>
+    <li>Tlačítko <b>Zpět</b> zavře menu nebo kalkulačku, jinak jde o stránku zpět.</li>
+  </ul>
+
+  <h2>Pravidla hry</h2>
+  <p>Aplikace nic sama nedělá: stránky hry nenačítá ani neobnovuje, nic neodesílá a kliká jen tam, kam klepneš ty.
+    Kalkulačka počítá v telefonu. Mimo hru se aplikace připojí jen jednou za den sem pro kontrolu nové verze.</p>
+
+  <h2>Aktualizace</h2>
+  <p>Když vyjde nová verze, aplikace to při spuštění napíše. Stáhni ji odsud a nainstaluj přes tu stávající — přihlášení i nastavení zůstanou.</p>
+</main>
+<script>
+  fetch('aplikace/verze.json', { cache: 'no-store' }).then(function (r) { return r.json(); }).then(function (d) {
+    document.getElementById('verze').textContent = 'verze ' + d.verze;
+  }).catch(function () {});
+</script>
+</body>
+</html>
