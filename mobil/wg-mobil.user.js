@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         WG mobil
 // @namespace    https://dstodu.github.io/wg-kalkulacka/
-// @version      0.3.1
+// @version      0.4.0
 // @description  Mobilní vzhled pro Webgame a Gold Webgame: vysouvací menu, velká tlačítka, nic se nemusí zvětšovat. Jen mění zobrazení, nic sám nedělá a nic neodesílá.
 // @match        *://webgame.cz/wg/*
 // @match        *://*.webgame.cz/wg/*
@@ -474,9 +474,12 @@
     '#wgm-nz .nz-prep2 { flex: none; display: flex; border: 1px solid #3a3a3a; border-radius: 10px; overflow: hidden; }',
     '#wgm-nz .nz-prep2 button { padding: 0 10px; font-size: 13px; color: #bdbdbd; background: #1d1d1d; border: 0; border-radius: 0; }',
     '#wgm-nz .nz-prep2 button.nz-on { color: #1b1b1b; background: #ff9933; }',
-    '#wgm-nz .nz-z { border-bottom: 1px solid #262626; }',
+    // záznam seznamu (země, aliance, zpráva, útok) jako samostatný rámeček, ať řádky nesplývají
+    '#wgm-nz .nz-z, #wgm-nz .nz-r.nz-karta { margin: 0 0 6px; padding: 0 10px; background: #1c1c1c; border: 1px solid #2e2e2e; border-radius: 12px; }',
     '#wgm-nz .nz-z-h { display: flex; align-items: center; gap: 10px; min-height: 56px; padding: 7px 2px; cursor: pointer; }',
-    '#wgm-nz .nz-z.nz-o { background: #1a1a1a; }',
+    '#wgm-nz .nz-z.nz-o { background: #212121; border-color: #3a3a3a; }',
+    '#wgm-nz .nz-r.nz-karta { padding: 8px 10px; }',
+    '#wgm-nz .nz-r.nz-karta.nz-souc { background: #232323; }',
     '#wgm-nz .nz-por { flex: none; width: 30px; text-align: right; font-size: 14px; color: #9a9a9a; font-variant-numeric: tabular-nums; }',
     '#wgm-nz .nz-dot { flex: none; width: 8px; height: 8px; border-radius: 50%; background: #55dd55; }',
     '#wgm-nz .nz-dot.nz-off { background: transparent; }',
@@ -600,6 +603,26 @@
     S + '.wgm-nz-zap form.wgm-nz-forum .eraser, ' + S + '.wgm-nz-zap form.wgm-nz-forum img[onclick*="appendText"] { display: none; }',
     S + '.wgm-nz-zap form.wgm-nz-forum .forum_text { margin-top: 6px; font-size: 15px; line-height: 1.45; }',
     S + '.wgm-nz-zap form.wgm-nz-forum .nz-odp { min-height: 32px; margin-top: 4px; font: 13px system-ui, sans-serif; color: #d5e396; background: #222; border: 1px solid #343434; border-radius: 16px; padding: 0 12px; }',
+    // trh: jeden řádek na položku (popis vlevo, ovládání vpravo), menší políčka, důležité údaje tučně
+    '#wgm-nz .nz-r-trh { flex-wrap: wrap; gap: 8px; padding: 8px 2px; }',
+    '#wgm-nz .nz-r-trh .nz-r-t { flex: 1 1 110px; }',
+    '#wgm-nz .nz-r-trh .nz-n { font-weight: 600; }',
+    '#wgm-nz .nz-r-trh .nz-m { line-height: 1.35; }',
+    '#wgm-nz .nz-r-nic .nz-n { color: #8a8a8a; font-weight: 400; }',
+    '#wgm-nz .nz-dul { font-weight: 600; color: #f2f2f2; }',
+    '#wgm-nz .nz-r-trh .nz-dul { font-size: 14px; }',
+    '#wgm-nz .nz-trh-ovl { flex: none; display: flex; align-items: center; gap: 6px; margin-left: auto; }',
+    '#wgm-nz .nz-trh-ovl .nz-pocet { width: auto; }',
+    '#wgm-nz .nz-trh-ovl .nz-pocet input, #wgm-nz .nz-pole-p input { width: 72px; height: 36px; padding: 0 8px; font-size: 15px; }',
+    '#wgm-nz .nz-trh-ovl .nz-cipy-male { flex: none; }',
+    '#wgm-nz .nz-trh-ovl .nz-chip { min-height: 36px; padding: 0 10px; font-size: 13px; }',
+    '#wgm-nz .nz-r-dom .nz-trh-ovl .nz-cipy-male { flex-direction: column; align-items: stretch; gap: 4px; overflow: visible; }',
+    '#wgm-nz .nz-r-dom .nz-trh-ovl .nz-chip { min-height: 32px; justify-content: center; }',
+    '#wgm-nz .nz-pole-p { display: flex; flex-direction: column; gap: 2px; font-size: 11px; color: #8a8a8a; text-align: right; }',
+    '#wgm-nz .nz-pole-p input { margin: 0; text-align: right; font-weight: 600; color: #fff; background: #111; border: 1px solid #3a3a3a; border-radius: 10px; }',
+    '#wgm-nz label.nz-pole-p input { width: 58px; }',
+    '#wgm-nz .nz-trh-ovl .nz-prep { align-self: flex-end; }',
+    '#wgm-nz .nz-pocet.nz-vse input { color: #6f6f6f; }',
     // bourání, prodej, dotace, pomoc, žebříček aliancí, war view, spojenci, zprávy
     '#wgm-nz .nz-cena { width: auto; flex: none; }',
     '#wgm-nz .nz-cena input { width: 80px; }',
@@ -659,7 +682,10 @@
     T + ' :is(div.tbl_sim, ul.tbl_sim, div.tbl_sim2) { margin: 8px 0; padding: 4px 8px; background: #1e1e1e; background-image: none; border: 1px solid #2a2a2a; border-radius: 12px; }',
     T + ' .td_sim { border: 0 !important; background: none; }',
     T + ' td.self, ' + T + ' tr.self > td { background: #2b2112 !important; }',
-    T + ' table.wgm-karty tr.wgm-k-radek { background: #1e1e1e !important; border: 1px solid #2a2a2a !important; border-radius: 12px; }',
+    T + ' table.wgm-karty tr.wgm-k-radek { background: #1c1c1c !important; border: 1px solid #2e2e2e !important; border-radius: 12px; }',
+    // seznamy: deník (Aktivní hráči) jako rámečky, ostatní seznamové tabulky se střídavým podkladem řádků
+    T + ' table.wgm-log tr { margin: 0 0 6px; padding: 8px 10px !important; background: #1c1c1c; border: 1px solid #2e2e2e !important; border-radius: 12px; }',
+    T + ' table:not(.wgm-karty):not(.wgm-log):not(:has(input[type=text], input:not([type]), input[type=number], select, textarea)) > tbody > tr:nth-child(even) > td { background-color: #222 !important; }',
     T + ' table.wgm-karty tr.wgm-k-radek > * { border: 0 !important; border-top: 1px solid #262626 !important; }',
     T + ' table.wgm-karty tr.wgm-k-radek > .wgm-k-nazev, ' + T + ' table.wgm-karty.wgm-k-husta tr.wgm-k-radek > *, ' + T + ' table.wgm-karty tr.wgm-k-radek.wgm-k-trh > * { border-top: 0 !important; }',
     T + ' :is(.wgm-sz-r, table.wgm-kv > * > tr > td, table.wgm-log tr) { border-color: #262626 !important; }',
@@ -1076,9 +1102,70 @@
     maxTlacitka();
     psani();
     trhSoucet();
+    ulozProProdukci(obsah, p ? p[1] : '', s ? s[1] : '');
     noveObrazovky(obsah, p ? p[1] : '', s ? s[1] : '');
     var t;
     window.addEventListener('resize', function () { clearTimeout(t); t = setTimeout(prepocet, 150); });
+  }
+
+  // ---- Produkce ----
+  // Detaily, Aliance → Přehled a ceny na trhu si skript při prohlížení zapamatuje (jen text stránky, v localStorage hry).
+  // Položka menu Produkce je předá stránce produkce na webu kalkulačky za „#“ v adrese, takže neodejdou na žádný server.
+  var KLIC_PRODUKCE = 'wgm-produkce';
+  var WEB_KALK = 'https://dstodu.github.io/wg-kalkulacka/';
+  var BLOKOVE = /^(DIV|P|TABLE|TBODY|THEAD|TFOOT|TR|H[1-6]|UL|OL|LI|FORM|CENTER|FIELDSET|SECTION|ARTICLE|HEADER|FOOTER|NAV|DL|DT|DD|BLOCKQUOTE|PRE|HR|CAPTION)$/;
+  // text jako innerText vykreslené stránky, ale bez ohledu na CSS (původní obsah může být skrytý novou obrazovkou):
+  // buňky tabulky oddělí tabulátor, řádky a bloky nový řádek
+  function textStranky(koren) {
+    var out = [];
+    (function projdi(el) {
+      for (var n = el.firstChild; n; n = n.nextSibling) {
+        if (n.nodeType === 3) { out.push(n.nodeValue.replace(/\s+/g, ' ')); continue; }
+        if (n.nodeType !== 1) continue;
+        var t = n.tagName;
+        if (/^(SCRIPT|STYLE|SELECT|TEXTAREA|NOSCRIPT|TEMPLATE)$/.test(t) || (n.id && n.id.indexOf('wgm-') === 0)) continue;
+        if (t === 'BR') { out.push('\n'); continue; }
+        if (t === 'TD' || t === 'TH') { if (n.previousElementSibling) out.push('\t'); projdi(n); continue; }
+        var blok = BLOKOVE.test(t);
+        if (blok) out.push('\n');
+        projdi(n);
+        if (blok) out.push('\n');
+      }
+    })(koren);
+    return out.join('').split('\n').map(function (r) { return r.replace(/ *\t */g, '\t').replace(/^ +| +$/g, ''); })
+      .join('\n').replace(/\n{3,}/g, '\n\n').trim();
+  }
+  function nactiProdukci() {
+    try { var x = JSON.parse(localStorage.getItem(KLIC_PRODUKCE)); if (x && typeof x === 'object') return x; } catch (e) { /* nic */ }
+    return {};
+  }
+  function ulozProProdukci(obsah, p, s) {
+    var co = null, q = location.search;
+    if (p === 'detaily' && (s === 'detaily' || !s) && !/[?&]adetaily=/.test(q)) co = 'detaily';
+    else if (p === 'aliance' && (s === 'aliance' || !s)) co = 'aliance';
+    else if (p === 'svetovy_trh' && s === 'trhkoupit') co = 'trh';
+    else if (p === 'svetovy_trh' && s === 'techkoupit') co = 'techy';
+    else if (p === 'domtrh') co = 'dom';
+    if (!co) return;
+    var t;
+    try { t = textStranky(obsah); } catch (e) { return; }
+    if (co === 'detaily') {
+      // jen vlastní země: číslo v hlavičce stránky musí sedět s číslem v Detailech
+      var moje = /Země\s*#\s*(\d+)/.exec(text(doc.body)), zde = /\(#(\d+)\)/.exec(t);
+      if (!/Budovy/.test(t) || (moje && zde && moje[1] !== zde[1])) return;
+    }
+    if (co === 'aliance' && !/Alianční bonusy/.test(t)) return;
+    var d = nactiProdukci();
+    d[co] = { text: t.slice(0, 60000), cas: Date.now() };
+    try { localStorage.setItem(KLIC_PRODUKCE, JSON.stringify(d)); } catch (e) { /* plné úložiště */ }
+  }
+  function odkazProdukce() {
+    var d = nactiProdukci(), zprava = { v: 1, typ: 'produkce', varianta: /^gold\./i.test(location.hostname) ? 'gwg' : 'pub', cas: {} };
+    ['detaily', 'aliance', 'trh', 'techy', 'dom'].forEach(function (k) {
+      if (d[k] && typeof d[k].text === 'string') { zprava[k] = d[k].text; zprava.cas[k] = d[k].cas; }
+    });
+    var b64 = btoa(unescape(encodeURIComponent(JSON.stringify(zprava)))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+    return (APP && APP.kalkulacka ? APP.kalkulacka : WEB_KALK) + 'produkce.html#wg=' + b64;
   }
 
   // ---- nové obrazovky ----
@@ -1223,7 +1310,7 @@
           i.style.width = Math.max(2, Math.min(100, podil * 100)) + '%';
           bar.appendChild(i);
           t.appendChild(bar);
-          t.appendChild(novy('div', 'nz-m', ef.toLocaleString('cs-CZ') + ' % ' + (dolu ? '· nejníž ' : 'z max ') + mx.toLocaleString('cs-CZ') + ' % · ' + r.popis));
+          t.appendChild(nzSlozit('div', 'nz-m', [[ef.toLocaleString('cs-CZ') + ' %'], ' ' + (dolu ? '· nejníž ' : 'z max ') + mx.toLocaleString('cs-CZ') + ' % · ' + r.popis]));
         } else t.appendChild(novy('div', 'nz-m', r.body + ' bodů · ' + r.popis));
         radek.appendChild(t);
         // krokovač po 5 %: píše do původního políčka
@@ -1432,7 +1519,7 @@
     });
   }
   // políčko počtu kusů: píše do původního políčka; rychlé volby jen vloží číslo
-  function nzPocet(puvodni, volby, zmena) {
+  function nzPocet(puvodni, volby, zmena, bezNuly) {
     var box = novy('div', 'nz-pocet'), vstup = novy('input');
     vstup.type = 'text';
     vstup.setAttribute('inputmode', 'numeric');
@@ -1457,12 +1544,37 @@
       b.addEventListener('click', function () { nastav(v[1]); });
       cipy.appendChild(b);
     });
-    var nula = novy('button', 'nz-chip', '0');
-    nula.type = 'button';
-    nula.addEventListener('click', function () { nastav(0); });
-    cipy.appendChild(nula);
-    box.appendChild(cipy);
+    if (!bezNuly) {
+      var nula = novy('button', 'nz-chip', '0');
+      nula.type = 'button';
+      nula.addEventListener('click', function () { nastav(0); });
+      cipy.appendChild(nula);
+    }
+    if (cipy.children.length) box.appendChild(cipy);
     return box;
+  }
+  // přepínací čip místo zaškrtávátka (zapisuje do původního checkboxu)
+  function nzPrepinac(popis, celyPopis, ch, zmena) {
+    var b = novy('button', 'nz-chip nz-prep' + (ch.checked ? ' nz-on' : ''), popis);
+    b.type = 'button';
+    b.title = celyPopis;
+    b.setAttribute('aria-label', celyPopis);
+    b.setAttribute('aria-pressed', ch.checked ? 'true' : 'false');
+    b.addEventListener('click', function () {
+      ch.checked = !ch.checked;
+      b.classList.toggle('nz-on', ch.checked);
+      b.setAttribute('aria-pressed', ch.checked ? 'true' : 'false');
+      if (zmena) zmena(ch.checked);
+    });
+    return b;
+  }
+  // údaj, který se má přečíst na první pohled (cena za kus, kolik máme)
+  function nzDulezite(t) { return novy('b', 'nz-dul', t); }
+  // řádek popisu složený z textu a zvýrazněných údajů: casti = ['text', ['tučně'], …]
+  function nzSlozit(tag, trida, casti) {
+    var el = novy(tag, trida);
+    casti.forEach(function (c) { if (c) el.appendChild(typeof c === 'string' ? doc.createTextNode(c) : nzDulezite(c[0])); });
+    return el;
   }
 
   // Světový trh – nákup zboží: řádek na zboží, počet kusů s rychlými volbami, dole cena nákupu a Koupit
@@ -1471,7 +1583,9 @@
     var odesl = form && form.querySelector('input[type=submit][name=action]');
     if (!form || !odesl || radky.length < 4) return null;
     nzId(form, 'wgm-nz-trh');
-    var obr = novy('div'), polozky = [];
+    var obr = novy('div'), polozky = [], drazsi = false;
+    var vysv = novy('div', 'nz-m nz-pozn', 'Cena je za kus. „i dráž“ = koupit, i když je zbylé zboží na trhu dražší.');
+    obr.appendChild(vysv);
     var celkem = novy('span', 'nz-soucet'), info = novy('span', 'nz-m');
     function prepocti() {
       var sum = 0, n = 0;
@@ -1485,26 +1599,26 @@
       var x = { nazev: text(c[0]), mame: nzCislo(text(c[1])), trh: nzCislo(text(c[2])), muzeme: nzCislo(text(c[3])), cena: nzCislo(text(c[4])), pole: pole,
         kazda: tr.querySelector('input[type=checkbox]') };
       polozky.push(x);
-      var r = novy('div', 'nz-r nz-r-sl'), t = novy('div', 'nz-r-t');
-      var n = novy('div', 'nz-n', x.nazev);
-      n.appendChild(novy('span', 'nz-m', ' · máme ' + nzTis(x.mame)));
-      t.appendChild(n);
-      t.appendChild(novy('div', 'nz-m', x.trh ? 'na trhu ' + nzTis(x.trh) + ' · ' + x.cena + ' $/ks' : 'nic na prodej'));
+      // jeden řádek: vlevo název, cena za kus a kolik je na trhu; vpravo počet, „max“ a „i dráž“
+      var r = novy('div', 'nz-r nz-r-trh'), t = novy('div', 'nz-r-t');
+      t.appendChild(novy('div', 'nz-n', x.nazev));
+      var ce = novy('div', 'nz-m');
+      if (x.trh) {
+        ce.appendChild(nzDulezite(nzTis(x.cena) + ' $'));
+        ce.appendChild(doc.createTextNode(' · na trhu ' + nzKratce(x.trh)));
+      } else ce.textContent = 'nic na prodej';
+      t.appendChild(ce);
+      t.appendChild(novy('div', 'nz-m', 'máme ' + nzKratce(x.mame)));
       r.appendChild(t);
       if (x.trh) {
-        r.appendChild(nzPocet(pole, [['max ' + nzTis(x.muzeme), x.muzeme]], prepocti));
-        if (x.kazda) {
-          var l = novy('label', 'nz-zaskrt'), ch = novy('input');
-          ch.type = 'checkbox';
-          ch.checked = x.kazda.checked;
-          ch.addEventListener('change', function () { x.kazda.checked = ch.checked; });
-          l.appendChild(ch);
-          l.appendChild(doc.createTextNode(' koupit i za vyšší cenu'));
-          r.appendChild(l);
-        }
-      }
+        var ovl = novy('div', 'nz-trh-ovl');
+        ovl.appendChild(nzPocet(pole, [['max ' + nzKratce(x.muzeme), x.muzeme]], prepocti, true));
+        if (x.kazda) { ovl.appendChild(nzPrepinac('i dráž', 'Koupit i za vyšší cenu: ' + x.nazev, x.kazda)); drazsi = true; }
+        r.appendChild(ovl);
+      } else r.classList.add('nz-r-nic');
       obr.appendChild(r);
     });
+    if (!drazsi) vysv.textContent = 'Cena je za kus.';
     var pata = novy('div', 'nz-pata'), sl = novy('div', 'nz-m');
     sl.appendChild(celkem); sl.appendChild(doc.createElement('br')); sl.appendChild(info);
     pata.appendChild(sl);
@@ -1534,13 +1648,20 @@
       var x = { nazev: text(c[0]), mame: nzCislo(text(c[1])), trh: text(c[2]).replace(/\[.*$/, ''), mameNa: nzCislo(text(c[3])),
         prodej: nzCislo(text(c[4])), nakup: nzCislo(text(c[5])), trzni: text(c[6]), pole: pole };
       polozky.push(x);
-      var r = novy('div', 'nz-r nz-r-sl'), t = novy('div', 'nz-r-t');
-      var n = novy('div', 'nz-n', x.nazev);
-      n.appendChild(novy('span', 'nz-m', ' · máme ' + nzTis(x.mame)));
-      t.appendChild(n);
-      t.appendChild(novy('div', 'nz-m', 'koupit ' + x.nakup + ' $ · prodat ' + x.prodej + ' $' + (/\d/.test(x.trzni) ? ' · trh ' + x.trzni.replace('$', ' $') : '') + ' · na trhu ' + x.trh.trim()));
+      // jeden řádek: vlevo název a ceny, vpravo počet a pod sebou „koupit max“ / „prodat vše“
+      var r = novy('div', 'nz-r nz-r-trh nz-r-dom'), t = novy('div', 'nz-r-t');
+      t.appendChild(novy('div', 'nz-n', x.nazev));
+      var ce = novy('div', 'nz-m');
+      ce.appendChild(doc.createTextNode('koupit '));
+      ce.appendChild(nzDulezite(x.nakup + ' $'));
+      ce.appendChild(doc.createTextNode(' · prodat '));
+      ce.appendChild(nzDulezite(x.prodej + ' $'));
+      t.appendChild(ce);
+      t.appendChild(novy('div', 'nz-m', 'máme ' + nzKratce(x.mame) + ' · na trhu ' + nzKratce(nzCislo(x.trh))));
       r.appendChild(t);
-      r.appendChild(nzPocet(pole, [['koupit ' + nzKratce(x.mameNa), x.mameNa], ['prodat ' + nzKratce(x.mame), x.mame]], prepocti));
+      var ovl = novy('div', 'nz-trh-ovl');
+      ovl.appendChild(nzPocet(pole, [['koupit ' + nzKratce(x.mameNa), x.mameNa], ['prodat ' + nzKratce(x.mame), x.mame]], prepocti, true));
+      r.appendChild(ovl);
       obr.appendChild(r);
     });
     if (polozky.length < 4) return null;
@@ -1909,7 +2030,9 @@
         var n = novy('div', 'nz-n', p.nazev);
         if (p.typ) n.appendChild(novy('span', 'nz-typ', NZ_PK_TYP[p.typ] || p.typ));
         t.appendChild(n);
-        t.appendChild(novy('div', 'nz-m', p.chybi ? p.chybi.replace(/^Chybí/, 'chybí') : ali ? (p.aliance ? p.aliance + ' · ' : '') + 'má ' + p.clenu + ' členů' : p.cena + (p.zemi ? ' · má ' + p.zemi + ' zemí' : '')));
+        t.appendChild(p.chybi ? novy('div', 'nz-m', p.chybi.replace(/^Chybí/, 'chybí'))
+          : ali ? nzSlozit('div', 'nz-m', [p.aliance ? p.aliance + ' · ' : '', 'má ', [p.clenu + ' členů']])
+          : nzSlozit('div', 'nz-m', [[p.cena], p.zemi ? ' · má ' + p.zemi + ' zemí' : '']));
         hd.appendChild(t);
         if (p.odkaz) {
           // původní odkaz se ptá; náš taky (při zrušení se nic neotevře)
@@ -1981,7 +2104,7 @@
       var nazev = text(c[1]), pozn = /\(([^)]*)\)\s*$/.exec(nazev), proc = nzProcenta(text(c[0])), puv = tr.querySelector('input[type=text]');
       var r = novy('div', 'nz-r'), t = novy('div', 'nz-r-t');
       t.appendChild(novy('div', 'nz-n', pozn ? nazev.slice(0, pozn.index).trim() : nazev));
-      t.appendChild(novy('div', 'nz-m', nzTis(nzCislo(text(c[2]))) + (proc !== null ? ' · ' + proc + ' % rozlohy' : '') + (pozn ? ' · ' + pozn[1] : '')));
+      t.appendChild(nzSlozit('div', 'nz-m', [[nzTis(nzCislo(text(c[2])))], (proc !== null ? ' · ' + proc + ' % rozlohy' : '') + (pozn ? ' · ' + pozn[1] : '')]));
       r.appendChild(t);
       if (puv) {
         pole.push(puv);
@@ -2215,7 +2338,7 @@
       i.style.width = (dalsi ? Math.max(2, Math.min(100, (zk - pred) / (dalsi - pred) * 100)) : 100) + '%';
       bar.appendChild(i);
       hd.appendChild(bar);
-      hd.appendChild(novy('div', 'nz-m', nzTis(zk) + ' zkušeností' + (dalsi ? ' · na ' + (ur + 1) + '. úroveň ' + nzTis(dalsi) : ' · nejvyšší úroveň')));
+      hd.appendChild(nzSlozit('div', 'nz-m', [[nzTis(zk)], ' zkušeností' + (dalsi ? ' · na ' + (ur + 1) + '. úroveň ' + nzTis(dalsi) : ' · nejvyšší úroveň')]));
       g.appendChild(hd);
       [].forEach.call(c[4].querySelectorAll('b'), function (b) {
         var d = b.nextSibling, s = novy('div', 'nz-sch');
@@ -2389,7 +2512,7 @@
       d.b = novy('button', 'nz-raketa');
       d.b.type = 'button';
       var h = novy('div', 'nz-n', d.nazev);
-      h.appendChild(novy('span', 'nz-m', ' · ' + d.pocet + ' ks'));
+      h.appendChild(nzSlozit('span', 'nz-m', [' · ', [d.pocet + ' ks']]));
       d.b.appendChild(h);
       if (popis) d.b.appendChild(novy('div', 'nz-m', popis));
       d.b.disabled = !d.r;
@@ -2458,7 +2581,7 @@
       var prod = text(c[4]);
       if (/^\+/.test(prod)) n.appendChild(novy('span', 'nz-plus', prod.split('/')[0].trim().replace(/,0$/, '') + '/kolo'));
       t.appendChild(n);
-      t.appendChild(novy('div', 'nz-m', 'máme ' + nzTis(nzCislo(text(c[2]))) + ' · ' + text(c[1]) + ' dílů/ks' + (sila ? ' · síla ' + sila[1] : '') + ' · max. zisk ' + text(c[3]).replace('$', ' $')));
+      t.appendChild(nzSlozit('div', 'nz-m', ['máme ', [nzTis(nzCislo(text(c[2])))], ' · ' + text(c[1]) + ' dílů/ks' + (sila ? ' · síla ' + sila[1] : '') + ' · max. zisk ', [text(c[3]).replace('$', ' $')]]));
       r.appendChild(t);
       r.appendChild(nzKrokovac(p, nazev, prepocti));
       obr.appendChild(r);
@@ -2560,7 +2683,7 @@
       hd.appendChild(novy('span', 'nz-vys ' + (usp ? 'nz-vys-ok' : 'nz-vys-ne'), usp ? '✓' : '✗'));
       var n = novy('div', 'nz-n', (u.nazev || '?') + ' → ' + (o.nazev || '?'));
       t.appendChild(n);
-      t.appendChild(novy('div', 'nz-m', [cas, typ, vysl].filter(Boolean).join(' · ')));
+      t.appendChild(nzSlozit('div', 'nz-m', [[cas, typ].filter(Boolean).join(' · ') + (vysl ? ' · ' : ''), vysl ? [vysl] : '']));
       hd.appendChild(t);
       z.appendChild(hd);
       var ak = novy('div', 'nz-akce');
@@ -2716,7 +2839,7 @@
       obr.appendChild(novy('div', 'nz-sek', text(c[0]) + ' · ' + text(c[1])));
       [].slice.call(c, 2).forEach(function (td) {
         var zem = td.querySelector('a[href*="najitzem&hid="]'), hr = td.querySelector('a[href*="hpid="]'), zr = td.querySelector('a[href*="zrusit="]');
-        var r = novy('div', 'nz-r'), t = novy('div', 'nz-r-t');
+        var r = novy('div', 'nz-r nz-karta'), t = novy('div', 'nz-r-t');
         if (!zem) {
           // prázdné místo jen tam, kde ho druh spojenectví má (Počet „2/2“ → 2 místa, výjimky vlád 3)
           var max = nzCislo((/\/\s*(\d+)/.exec(text(c[1])) || [])[1]);
@@ -2886,7 +3009,7 @@
       var nazev = text(c[1]), pozn = /\(([^)]*)\)\s*$/.exec(nazev), mame = nzCislo(text(c[2]));
       var r = novy('div', 'nz-r nz-r-sl'), t = novy('div', 'nz-r-t');
       var n = novy('div', 'nz-n', pozn ? nazev.slice(0, pozn.index).trim() : nazev);
-      n.appendChild(novy('span', 'nz-m', ' · ' + nzTis(mame) + ' · ' + text(c[0]) + (pozn ? ' · ' + pozn[1] : '')));
+      n.appendChild(nzSlozit('span', 'nz-m', [' · ', [nzTis(mame)], ' · ' + text(c[0]) + (pozn ? ' · ' + pozn[1] : '')]));
       t.appendChild(n);
       r.appendChild(t);
       if (mame) r.appendChild(nzPocet(p, [['vše ' + nzTis(mame), mame]], prepocti));
@@ -2931,33 +3054,35 @@
       if (c.length < 5 || txt.length < 2) return;
       var x = { cena: txt[0], pocet: txt[1], vse: vse, mame: nzCislo(text(c[1])) };
       pol.push(x);
-      var r = novy('div', 'nz-r nz-r-sl'), t = novy('div', 'nz-r-t'), n = novy('div', 'nz-n', text(c[0]));
-      n.appendChild(novy('span', 'nz-m', ' · máme ' + nzTis(x.mame)));
-      t.appendChild(n);
-      t.appendChild(novy('div', 'nz-m', 'možné ceny ' + text(c[2]).replace(/\$/g, ' $')));
+      // jeden řádek: vlevo název, kolik máme a rozpětí cen; vpravo cena za kus, počet a „vše“
+      var r = novy('div', 'nz-r nz-r-trh'), t = novy('div', 'nz-r-t');
+      t.appendChild(novy('div', 'nz-n', text(c[0])));
+      var ma = novy('div', 'nz-m');
+      ma.appendChild(doc.createTextNode('máme '));
+      ma.appendChild(nzDulezite(nzTis(x.mame)));
+      t.appendChild(ma);
+      t.appendChild(novy('div', 'nz-m', 'cena ' + text(c[2]).replace(/\s*\$/g, '').replace(/\s*-\s*/, '–') + ' $'));
       r.appendChild(t);
       if (x.mame) {
-        var cb = novy('div', 'nz-pocet nz-cena'), ci = novy('input');
+        var ovl = novy('div', 'nz-trh-ovl');
+        var cb = novy('label', 'nz-pole-p'), ci = novy('input');
         ci.type = 'text';
         ci.setAttribute('inputmode', 'numeric');
         ci.setAttribute('aria-label', 'Cena za kus: ' + text(c[0]));
         ci.value = x.cena.value;
         ci.addEventListener('input', function () { x.cena.value = ci.value.replace(/\D/g, ''); prepocti(); });
-        cb.appendChild(novy('span', 'nz-m', 'cena za kus'));
+        ci.addEventListener('focus', function () { ci.select(); });
+        cb.appendChild(novy('span', null, '$/ks'));
         cb.appendChild(ci);
-        cb.appendChild(novy('span', 'nz-m', '$'));
-        r.appendChild(cb);
-        r.appendChild(nzPocet(x.pocet, [], prepocti));
-        if (vse) {
-          var l = novy('label', 'nz-zaskrt'), ch = novy('input');
-          ch.type = 'checkbox';
-          ch.checked = vse.checked;
-          ch.addEventListener('change', function () { vse.checked = ch.checked; prepocti(); });
-          l.appendChild(ch);
-          l.appendChild(doc.createTextNode(' prodat všech ' + nzTis(x.mame)));
-          r.appendChild(l);
-        }
-      }
+        ovl.appendChild(cb);
+        var pb = novy('div', 'nz-pole-p');
+        pb.appendChild(novy('span', null, 'kusů'));
+        var pc = nzPocet(x.pocet, [], prepocti, true);
+        pb.appendChild(pc);
+        ovl.appendChild(pb);
+        if (vse) ovl.appendChild(nzPrepinac('vše', 'Prodat všech ' + nzTis(x.mame) + ': ' + text(c[0]), vse, function (zap) { pc.classList.toggle('nz-vse', zap); prepocti(); }));
+        r.appendChild(ovl);
+      } else r.classList.add('nz-r-nic');
       obr.appendChild(r);
     });
     if (pol.length < 3) return null;
@@ -3067,7 +3192,7 @@
       i.style.width = Math.max(2, Math.min(100, hot)) + '%';
       bar.appendChild(i);
       t.appendChild(bar);
-      t.appendChild(novy('div', 'nz-m', 'hotovo ' + text(c[4]) + ' bodů (' + text(c[5]) + ')'));
+      t.appendChild(nzSlozit('div', 'nz-m', ['hotovo ', [text(c[5])], ' · ' + text(c[4]) + ' bodů']));
       r.appendChild(t);
       r.appendChild(nzKrokovac(p, text(c[3]), prepocti));
       obr.appendChild(r);
@@ -3118,7 +3243,7 @@
         if (!p || p.name === 'to' || c.length < 3) return;
         var max = nzCislo(text(c[1]));
         var r = novy('div', 'nz-r nz-r-sl'), t = novy('div', 'nz-r-t'), n = novy('div', 'nz-n', text(c[0]));
-        n.appendChild(novy('span', 'nz-m', ' · nejvýš ' + nzTis(max)));
+        n.appendChild(nzSlozit('span', 'nz-m', [' · nejvýš ', [nzTis(max)]]));
         t.appendChild(n);
         r.appendChild(t);
         r.appendChild(nzPocet(p, [['max ' + nzTis(max), max]], function () {}));
@@ -3214,7 +3339,7 @@
       var nn = novy('div', 'nz-n', z.nazev || text(c[1]));
       nn.appendChild(novy('span', 'nz-m', ' ' + z.cislo + (z.hrac ? ' · ' + z.hrac : '')));
       t.appendChild(nn);
-      t.appendChild(novy('div', 'nz-m', 'útok ' + text(c[4]) + (dal ? ' / ' + text(dal[0]) : '') + ' · obrana ' + text(c[5]) + (dal ? ' / ' + text(dal[1]) : '')));
+      t.appendChild(nzSlozit('div', 'nz-m', ['útok ', [text(c[4]) + (dal ? ' / ' + text(dal[0]) : '')], ' · obrana ', [text(c[5]) + (dal ? ' / ' + text(dal[1]) : '')]]));
       t.appendChild(novy('div', 'nz-m', [6, 7, 8, 9, 10, 11].map(function (j) { return (hl[j] || '').toLowerCase() + ' ' + text(c[j]); }).join(' · ')));
       hd.appendChild(t);
       hd.appendChild(novy('span', 'nz-pr', text(c[12])));
@@ -3244,7 +3369,7 @@
         var c = tr.cells;
         if (!i || c.length < 3) return;
         var z = nzZeme(c[0]), souc = !z.nazev;
-        var r = novy('div', 'nz-r' + (souc ? ' nz-souc' : '')), t = novy('div', 'nz-r-t');
+        var r = novy('div', 'nz-r nz-karta' + (souc ? ' nz-souc' : '')), t = novy('div', 'nz-r-t');
         var nn = novy('div', 'nz-n', z.nazev || text(c[0]));
         if (z.cislo) nn.appendChild(novy('span', 'nz-m', ' ' + z.cislo));
         t.appendChild(nn);
@@ -3527,6 +3652,11 @@
     var vlastni = [];
     var blokApp = novy('div', 'wgm-n-blok');
     if (APP && APP.kalkulacka) vlastni.push(appRadek(blokApp, APP.kalkulacka, '\uD83E\uDDEE', 'Kalkulačka'));
+    // Produkce: adresa s daty se sestaví až při klepnutí (z naposledy prohlédnutých Detailů, aliance a trhu)
+    var prod = appRadek(blokApp, (APP && APP.kalkulacka ? APP.kalkulacka : WEB_KALK) + 'produkce.html', '\uD83D\uDCC8', 'Produkce');
+    if (!APP) { prod.a.setAttribute('target', '_blank'); prod.a.setAttribute('rel', 'noopener'); }
+    prod.a.addEventListener('click', function () { prod.a.setAttribute('href', odkazProdukce()); });
+    vlastni.push(prod);
     if (APP && APP.nastaveni) vlastni.push(appRadek(blokApp, APP.nastaveni, '\u2699\uFE0F', 'Nastavení aplikace'));
     if (vlastni.length) nav.appendChild(blokApp);
     function appRadek(blok, href, ik, nazev) {

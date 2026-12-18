@@ -63,7 +63,9 @@ public class MainActivity extends Activity {
     static final String WEB_KALK = "https://dstodu.github.io/wg-kalkulacka/";
     static final String VERZE_URL = WEB_KALK + "aplikace/verze.json";
     static final String HOST_APP = "appassets.androidplatform.net";
-    static final String KALK = "https://" + HOST_APP + "/assets/kalk/index.html";
+    static final String KALK_KOREN = "https://" + HOST_APP + "/assets/kalk/";
+    static final String KALK = KALK_KOREN + "index.html";
+    static final String PRODUKCE = "produkce.html";
     static final String AKCE_NASTAVENI = "wgapp:nastaveni";
 
     static final String P_SERVER = "server";            // "pub" | "gwg"
@@ -76,6 +78,7 @@ public class MainActivity extends Activity {
     private SharedPreferences nast;
     private WebView hra, kalk;
     private LinearLayout kalkPanel;
+    private TextView kalkTitulek;
     private WebViewAssetLoader assety;
     private ValueCallback<Uri[]> cekaNaSoubor;
     private boolean kalkNacteno;
@@ -111,7 +114,7 @@ public class MainActivity extends Activity {
         koren.addView(kalkPanel, new FrameLayout.LayoutParams(-1, -1));
 
         if (ulozeno != null && hra.restoreState(ulozeno) != null) {
-            if (ulozeno.getBoolean("kalk")) otevriKalkulacku(null);
+            if (ulozeno.getBoolean("kalk")) otevriKalkulacku(null, null);
         } else if (server() != null) {
             hra.loadUrl(adresaServeru());
         } else {
@@ -243,7 +246,8 @@ public class MainActivity extends Activity {
         String url = u.toString();
         if (url.startsWith(AKCE_NASTAVENI)) { nastaveni(); return true; }
         if (url.startsWith(WEB_KALK)) {
-            otevriKalkulacku(u.getEncodedFragment());
+            String stranka = url.substring(WEB_KALK.length()).replaceFirst("[?#].*$", "");
+            otevriKalkulacku(PRODUKCE.equals(stranka) ? PRODUKCE : null, u.getEncodedFragment());
             return true;
         }
         if (jeHra(u)) return false;
@@ -322,6 +326,7 @@ public class MainActivity extends Activity {
         lista.addView(zpet);
 
         TextView titulek = new TextView(this);
+        kalkTitulek = titulek;
         titulek.setText("Kalkulačka");
         titulek.setTextColor(Color.parseColor("#ff9933"));
         titulek.setTextSize(TypedValue.COMPLEX_UNIT_SP, 17);
@@ -378,7 +383,10 @@ public class MainActivity extends Activity {
                 Uri u = r.getUrl();
                 if (HOST_APP.equals(u.getHost())) {
                     String cesta = u.getPath() == null ? "" : u.getPath();
-                    if (cesta.startsWith("/assets/kalk/index.html")) return false;
+                    if (cesta.startsWith("/assets/kalk/index.html") || cesta.startsWith("/assets/kalk/" + PRODUKCE)) {
+                        kalkTitulek.setText(cesta.contains(PRODUKCE) ? "Produkce" : "Kalkulačka");
+                        return false;
+                    }
                     // ostatní stránky webu (záložka, rozšíření…) nejsou v aplikaci → web kalkulačky
                     venku(Uri.parse(WEB_KALK + cesta.replaceFirst("^/assets/kalk/", "")));
                     return true;
@@ -395,15 +403,22 @@ public class MainActivity extends Activity {
         kalkPanel.addView(kalk, new LinearLayout.LayoutParams(-1, 0, 1));
     }
 
-    /** Otevře vestavěnou kalkulačku; fragment „wg=…“ (z panelu Spočítat) do ní předá zprávu. */
-    private void otevriKalkulacku(String fragment) {
+    /**
+     * Otevře vestavěnou kalkulačku (stranka null) nebo Produkci; fragment „wg=…“ (z panelu Spočítat nebo
+     * z položky menu Produkce) do ní předá zprávu.
+     */
+    private void otevriKalkulacku(String stranka, String fragment) {
         vytvorKalkulacku();
+        String cil = stranka == null ? KALK : KALK_KOREN + stranka;
+        String ted = kalk.getUrl();
+        boolean jinaStranka = ted == null || !ted.replaceFirst("[?#].*$", "").equals(cil);
+        kalkTitulek.setText(stranka == null ? "Kalkulačka" : "Produkce");
         if (fragment != null && fragment.startsWith("wg=")) {
             // ?t= vynutí nové načtení stránky (samotná změna # by kalkulačka nezaznamenala)
-            kalk.loadUrl(KALK + "?t=" + System.currentTimeMillis() + "#" + fragment);
+            kalk.loadUrl(cil + "?t=" + System.currentTimeMillis() + "#" + fragment);
             kalkNacteno = true;
-        } else if (!kalkNacteno) {
-            kalk.loadUrl(KALK);
+        } else if (!kalkNacteno || jinaStranka) {
+            kalk.loadUrl(cil);
             kalkNacteno = true;
         } else {
             srovnejVariantu();

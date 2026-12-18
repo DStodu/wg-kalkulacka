@@ -1,0 +1,148 @@
+<!doctype html>
+<html lang="cs">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>WG produkce</title>
+<link rel="stylesheet" href="css/style.css">
+<style>
+  .pr-main { max-width: 980px; margin: 0 auto; padding: 16px 20px 40px; display: flex; flex-direction: column; gap: 16px; }
+  .pr-main .col { padding: 14px 16px; }
+  #detaily, #aliance-text, #trh-text { width: 100%; min-height: 90px; resize: vertical; background: var(--bg); color: var(--text); border: 1px solid var(--line); border-radius: 6px; padding: 8px; font: 12.5px/1.4 var(--mono); }
+  .souhrn { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 8px; margin-bottom: 12px; }
+  .souhrn .tile .big { font-size: 20px; }
+  .souhrn .tile small { display: block; color: var(--muted); }
+  .rozdil.plus { color: var(--green); } .rozdil.minus { color: var(--red); }
+  table.br td small { display: block; color: var(--muted); font-family: system-ui, sans-serif; font-size: 11.5px; }
+  table.br tr.nula td { color: var(--muted); }
+  table.br tfoot td { font-weight: 700; border-bottom: 0; }
+  .sim-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 4px 28px; }
+  .sim-grid .grid2 input[type="number"] { width: 100px; }
+  .ceny { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 4px 18px; }
+  .ceny .field > label { justify-content: space-between; }
+  .ceny input[type="number"] { width: 80px; }
+  .kal { font-size: 12.5px; color: var(--muted); margin: 8px 0 0; }
+  .kal b { color: var(--text); font-weight: 600; }
+  .zmeneno { border-color: var(--accent) !important; }
+  @media (max-width: 560px) {
+    .pr-main { padding: 10px 8px 30px; }
+    table.br th.na-budovu, table.br td.na-budovu { display: none; }
+  }
+</style>
+</head>
+<body>
+<header class="top">
+  <h1>WG produkce</h1>
+  <div class="seg" id="varianta" role="radiogroup" aria-label="Varianta hry">
+    <button type="button" data-v="gwg" role="radio">GWG</button>
+    <button type="button" data-v="pub" role="radio">PUB</button>
+  </div>
+  <nav class="tabs"><a class="btn ghost" href="index.html">Bojová kalkulačka</a></nav>
+</header>
+
+<main class="pr-main">
+  <section class="col" aria-label="Detaily země">
+    <h2>1 · Detaily země</h2>
+    <p class="hint" style="margin:-6px 0 10px">S mobilním vzhledem hry nebo v aplikaci stačí ve hře otevřít Detaily (případně Aliance → Přehled a trhy) a pak v menu klepnout na Produkce. Data se doplní sama.</p>
+    <textarea id="detaily" spellcheck="false" placeholder="Ve hře otevři Detaily, označ celou stránku (Ctrl+A), zkopíruj (Ctrl+C) a vlož sem (Ctrl+V)."></textarea>
+    <label class="hint" for="aliance-text" style="display:block;margin:10px 0 4px">Aliance → Přehled (kvůli aliančním bonusům)</label>
+    <textarea id="aliance-text" spellcheck="false" style="min-height:60px" placeholder="Zkopíruj stránku Aliance → Přehled a vlož ji sem. Stačí část s tabulkou Alianční bonusy."></textarea>
+    <div class="row gap">
+      <button type="button" class="btn primary" id="btn-nacist">Načíst</button>
+      <button type="button" class="btn ghost" id="btn-vratit">Vrátit simulaci na Detaily</button>
+    </div>
+    <div id="stav" class="status" aria-live="polite"></div>
+  </section>
+
+  <section class="col" aria-label="Produkce">
+    <h2>2 · Produkce za kolo</h2>
+    <div class="souhrn" id="souhrn"></div>
+    <table class="br" id="tabulka">
+      <thead><tr><th>Budova</th><th>Vyrábí za kolo</th><th class="r">$ za kolo</th><th class="r na-budovu">$ na budovu</th><th class="r">Rozdíl</th></tr></thead>
+      <tbody></tbody>
+      <tfoot></tfoot>
+    </table>
+    <p class="hint">Daně = podíl budovy na obyvatelích (350 lidí na km², vesnice 2×, města 3×). Výrobky jsou oceněné vybranými cenami trhu. Spotřeba jídla a energie a žoldy nejsou odečtené.</p>
+    <label class="check"><input type="checkbox" id="vse-budovy"> Ukázat i budovy, které nemáš</label>
+    <div id="kalibrace" class="kal"></div>
+  </section>
+
+  <section class="col" aria-label="Simulace">
+    <h2>3 · Simulace</h2>
+    <p class="hint" style="margin:-6px 0 12px">Změň počty budov, technologie nebo bonusy. Sloupec Rozdíl ukazuje změnu proti Detailům.</p>
+    <div class="sim-grid">
+      <fieldset><legend>Budovy</legend><div class="grid2" id="sim-budovy"></div><p class="hint" id="rozloha-info"></p></fieldset>
+      <fieldset><legend>Hospodářské technologie</legend><div class="grid2" id="sim-hosp"></div>
+        <details><summary>Vojenské technologie (bonus laboratoří)</summary><div class="grid2" id="sim-voj"></div></details>
+      </fieldset>
+      <fieldset><legend>Země</legend><div class="grid2">
+        <div class="field"><label for="sim-zrizeni">Státní zřízení</label><select id="sim-zrizeni"></select></div>
+        <div class="field"><label for="sim-spokojenost">Spokojenost %</label><input type="number" id="sim-spokojenost" step="0.1"></div>
+        <div class="field"><label for="sim-zkusenosti">Zkušenosti armády %</label><input type="number" id="sim-zkusenosti" step="0.1"></div>
+        <div class="field"><label for="sim-lab">Laboratoře vyrábí</label><select id="sim-lab"></select></div>
+        <div class="field"><label for="sim-jednotka">Továrny vyrábí</label><select id="sim-jednotka"></select></div>
+      </div></fieldset>
+      <fieldset><legend>Generálové (ekonomičtí, % bonusu)</legend><div class="grid2">
+        <div class="field"><label for="gen-farmar">Farmář (jídlo)</label><input type="number" id="gen-farmar" min="0" step="1"></div>
+        <div class="field"><label for="gen-technolog">Technolog (technologie)</label><input type="number" id="gen-technolog" min="0" step="1"></div>
+        <div class="field"><label for="gen-zbrojar">Zbrojař (jednotky, vojáci)</label><input type="number" id="gen-zbrojar" min="0" step="1"></div>
+      </div></fieldset>
+      <fieldset><legend>Alianční bonusy (%)</legend><div class="grid2" id="sim-aliance"></div>
+        <p class="hint" id="ali-zdroj"></p>
+        <div class="grid2" id="sim-alipokroky" style="margin-top:8px"></div>
+      </fieldset>
+      <fieldset><legend>Pokroky</legend><div id="sim-pokroky"></div></fieldset>
+      <fieldset><legend>Dotace</legend>
+        <label class="check"><input type="checkbox" id="dot-penize"> Dotace příjmů <small>+15 %</small></label>
+        <label class="check"><input type="checkbox" id="dot-jidlo"> Dotace jídla <small>+10 %</small></label>
+        <label class="check"><input type="checkbox" id="dot-energie"> Dotace energie <small>+10 %</small></label>
+        <label class="check" style="margin-top:10px"><input type="checkbox" id="dorovnat" checked> Dorovnat daně, jídlo a energii na hodnoty ze hry</label>
+      </fieldset>
+    </div>
+  </section>
+
+  <section class="col" aria-label="Nejlepší rozložení">
+    <h2>4 · Nejlepší rozložení budov</h2>
+    <p class="hint" style="margin:-6px 0 12px">Rozdělí rozlohu mezi výrobní budovy tak, aby cíl byl co největší. Technologie, vláda, generálové, aliance a spokojenost zůstanou podle simulace.</p>
+    <div class="sim-grid">
+      <fieldset><legend>Cíl a pevné budovy</legend><div class="grid2">
+        <div class="field"><label for="opt-cil">Cíl</label><select id="opt-cil"></select></div>
+        <div class="field"><label for="opt-vz">Vojenské základny % rozlohy</label><input type="number" id="opt-vz" min="0" max="100" step="any"></div>
+        <div class="field"><label for="opt-zs">Zábavní střediska % rozlohy</label><input type="number" id="opt-zs" min="0" max="100" step="any"></div>
+        <div class="field"><label for="opt-sf">Stavební firmy (počet)</label><input type="number" id="opt-sf" min="0" step="1"></div>
+      </div>
+        <p class="hint" id="opt-pocty"></p>
+        <p class="hint">Základny a střediska výrobu nezvyšují, ale dávají sílu armády a spokojenost. Proto mají pevný podíl, který si nastavíš.</p>
+      </fieldset>
+      <fieldset><legend>Rozdělit mezi</legend><div id="opt-menit"></div>
+        <label class="check" style="margin-top:8px"><input type="checkbox" id="opt-vyroba"> Vybrat i co vyrábějí laboratoře a továrny</label>
+        <label class="check"><input type="checkbox" id="opt-spotreba"> Odečíst spotřebu energie budov a jídla obyvatel</label>
+      </fieldset>
+    </div>
+    <div class="row gap"><button type="button" class="btn primary" id="btn-opt">Najít nejlepší rozložení</button></div>
+    <div id="opt-vysledek"></div>
+  </section>
+
+  <section class="col" aria-label="Ceny">
+    <h2>5 · Ceny</h2>
+    <div class="row gap">
+      <div class="seg" id="oceneni" role="radiogroup" aria-label="Ocenění">
+        <button type="button" data-o="svet" role="radio">Světový trh</button>
+        <button type="button" data-o="svet-dan" role="radio">Po zdanění</button>
+        <button type="button" data-o="dom" role="radio">Domácí trh</button>
+      </div>
+    </div>
+    <div class="ceny" id="ceny"></div>
+    <details><summary>Vložit ceny z trhu</summary>
+      <textarea id="trh-text" spellcheck="false" placeholder="Zkopíruj stránku Nákup zboží, Nákup technologií nebo Domácí trh a vlož ji sem."></textarea>
+      <div class="row gap"><button type="button" class="btn" id="btn-ceny">Načíst ceny</button><span id="ceny-stav" class="status"></span></div>
+    </details>
+  </section>
+</main>
+
+<script src="js/data.js"></script>
+<script src="js/parser.js"></script>
+<script src="js/produkce.js"></script>
+<script src="js/produkce-app.js"></script>
+</body>
+</html>
